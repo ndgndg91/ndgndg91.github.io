@@ -1,0 +1,192 @@
+---
+id: "documentdb-cons"
+title: "AWS DocumentDB Comparison Analysis"
+description: "Current Issues with AWS DocumentDB (Instance-Based Cluster) - Does not support zero-downtime deployments during bug fixes, increasing code-level management points"
+category: "software-engineer"
+date: "2025-04-13"
+updatedDate: "2025-04-113"
+image: "documentdb-cons.webp"
+keywords: "Database, AWS, MongoDB, Performance, Architecture, Cloud"
+tags:
+  - "Database"
+  - "AWS"
+  - "MongoDB"
+  - "Performance"
+  - "Architecture"
+  - "Cloud"
+---
+
+<nav className="mb-4" aria-label="Breadcrumb">
+<ol className="flex items-center space-x-2 text-sm text-gray-500">
+<li><a href="/" className="hover:text-gray-700">Home</a></li>
+<li className="flex items-center"><svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /> </svg> <a href="/blog/software-engineer/list" className="ml-2 hover:text-gray-700">Software Engineer</a></li>
+<li className="flex items-center"><svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /> </svg> <span className="ml-2 text-gray-400">AWS DocumentDB Comparison Analysis</span></li>
+</ol>
+</nav>
+
+<header className="mb-8">
+<p className="flex items-center gap-2 font-mono text-xs/6 font-medium tracking-widest text-gray-600 uppercase dark:text-gray-400" data-section="true">Database Analysis</p>
+<h1 data-title="true" className="mt-2 text-3xl font-medium tracking-tight text-gray-950 dark:text-white">AWS DocumentDB Comparison Analysis</h1>
+<div className="text-sm text-gray-500 mt-2">Updated: April 13, 2025</div>
+</header>
+
+<div className="mt-6 prose dark:prose-invert">
+<div className="mt-6">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Current Issues with AWS DocumentDB (Instance-Based Cluster)</h2>
+<ul className="max-w-md space-y-1 text-gray-700 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap">Does not support zero-downtime deployments during bug fixes, increasing code-level management points</li>
+<li className="whitespace-nowrap mobile-wrap">Only shares the MongoDB interface, creating inconvenience of having to monitor both MongoDB and DocumentDB: <ul className="pl-5 mt-2 space-y-1 list-disc"> <li>Uncertainty about feature support</li> <li>Differences in operational behavior</li> <li>Various other inconsistencies</li> </ul></li>
+<li className="whitespace-nowrap mobile-wrap">Performance is significantly worse than MongoDB (partly due to lower specs of current DocumentDB instances, but also underperforms compared to MongoDB at equivalent specs)</li>
+<li className="whitespace-nowrap mobile-wrap">Write operations are slower</li>
+<li className="whitespace-nowrap mobile-wrap">Read operations are slower</li>
+<li className="whitespace-nowrap mobile-wrap">Spring Data MongoDB framework cannot be applied directly, requiring tricky workarounds</li>
+<li className="whitespace-nowrap mobile-wrap">Spring Batch MongoCursorItemReader and MongoPagingItemReader throw exceptions</li>
+<li className="whitespace-nowrap mobile-wrap">Different SSL implementation methods</li>
+<li className="whitespace-nowrap mobile-wrap">Requires DocumentDB GC tuning (DBA domain)</li>
+<li className="whitespace-nowrap mobile-wrap">Unpredictable CPU spikes</li>
+</ul>
+<h3 className="inline-block mb-2 text-xl tracking-tight text-gray-900 dark:text-white mt-4">Alternative Solutions:</h3>
+<ul className="max-w-md space-y-1 text-gray-700 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap">MongoDB Atlas <ul className="pl-5 mt-2 space-y-1 list-disc"> <li>No GC → No "Stop the world" pauses</li> <li>WiredTiger engine reuses deleted space efficiently</li> </ul></li>
+<li className="whitespace-nowrap mobile-wrap">EC2 Marketplace</li>
+</ul>
+</div>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460">
+<rect width="900" height="460" fill="#f8f9fa" rx="10" ry="10" />
+<text x="450" y="40" fontFamily="Arial" fontSize="24" textAnchor="middle" fontWeight="bold">MongoDB Atlas vs EC2 Marketplace</text>
+{/* Atlas Box */}
+<rect x="50" y="80" width="380" height="280" fill="#e6f7ff" stroke="#1890ff" strokeWidth="3" rx="10" ry="10" />
+<text x="240" y="110" fontFamily="Arial" fontSize="18" textAnchor="middle" fontWeight="bold">MongoDB Atlas</text>
+{/* EC2 Box */}
+<rect x="470" y="80" width="380" height="280" fill="#fff2e8" stroke="#fa8c16" strokeWidth="2" rx="8" ry="8" />
+<text x="660" y="110" fontFamily="Arial" fontSize="18" textAnchor="middle" fontWeight="bold">EC2 Marketplace</text>
+{/* Atlas Features */}
+<rect x="70" y="130" width="340" height="40" fill="#91d5ff" stroke="#1890ff" strokeWidth="2" rx="5" ry="5" />
+<text x="240" y="155" fontFamily="Arial" fontSize="16" textAnchor="middle">✅ Fully-Managed Service</text>
+<rect x="70" y="180" width="340" height="40" fill="#91d5ff" stroke="#1890ff" strokeWidth="2" rx="5" ry="5" />
+<text x="240" y="205" fontFamily="Arial" fontSize="16" textAnchor="middle">✅ One-click Scaling &amp; Global Distribution</text>
+<rect x="70" y="230" width="340" height="40" fill="#91d5ff" stroke="#1890ff" strokeWidth="2" rx="5" ry="5" />
+<text x="240" y="255" fontFamily="Arial" fontSize="16" textAnchor="middle">✅ Built-in Security &amp; Compliance</text>
+<rect x="70" y="280" width="340" height="40" fill="#ffd591" stroke="#fa8c16" strokeWidth="2" rx="5" ry="5" />
+<text x="240" y="305" fontFamily="Arial" fontSize="16" textAnchor="middle">❌ Higher Cost</text>
+{/* EC2 Features */}
+<rect x="490" y="130" width="340" height="40" fill="#ffd591" stroke="#fa8c16" strokeWidth="2" rx="5" ry="5" />
+<text x="660" y="155" fontFamily="Arial" fontSize="16" textAnchor="middle">❌ Self-managed Operation</text>
+<rect x="490" y="180" width="340" height="40" fill="#ffd591" stroke="#fa8c16" strokeWidth="2" rx="5" ry="5" />
+<text x="660" y="205" fontFamily="Arial" fontSize="16" textAnchor="middle">❌ Manual Scaling &amp; Deployment</text>
+<rect x="490" y="230" width="340" height="40" fill="#ffd591" stroke="#fa8c16" strokeWidth="2" rx="5" ry="5" />
+<text x="660" y="255" fontFamily="Arial" fontSize="16" textAnchor="middle">❌ Custom Security Configuration</text>
+<rect x="490" y="280" width="340" height="40" fill="#91d5ff" stroke="#1890ff" strokeWidth="2" rx="5" ry="5" />
+<text x="660" y="305" fontFamily="Arial" fontSize="16" textAnchor="middle">✅ Cost Optimization Potential</text>
+{/* Bottom text */}
+<text x="240" y="380" fontFamily="Arial" fontSize="16" textAnchor="middle" fontWeight="bold">Limited Customization</text>
+<text x="660" y="380" fontFamily="Arial" fontSize="16" textAnchor="middle" fontWeight="bold">Complete Control</text>
+{/* Sharding note */}
+<text x="450" y="420" fontFamily="Arial" fontSize="16" textAnchor="middle" fontStyle="italic">Both solutions require shard key design consideration</text>
+</svg>
+<div className="mt-6">
+<h2 className="mb-2 text-3xl sm:text-2xl tracking-tight text-gray-900 dark:text-white break-words">AWS DocumentDB Elastic Cluster</h2>
+<p className="text-gray-800 dark:text-gray-400">Amazon DocumentDB Elastic Cluster is based on a serverless architecture that automatically scales up and down, with a different maintenance approach than instance-based clusters.</p>
+<h3 className="inline-block mb-2 text-xl tracking-tight text-gray-900 dark:text-white mt-4">Key considerations:</h3>
+<ul className="max-w-md space-y-1 text-gray-800 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap">Elastic Cluster is managed by AWS to minimize availability impact during maintenance</li>
+<li className="whitespace-nowrap mobile-wrap">Using Elastic Cluster minimizes operational disruptions from regular maintenance</li>
+<li className="whitespace-nowrap mobile-wrap">Official documentation states it doesn't support transactions, but need to verify if this applies to multi-shard transactions or transactions within a single shard</li>
+<li className="whitespace-nowrap mobile-wrap">Supports MongoDB 5.0 version currently in use</li>
+<li className="whitespace-nowrap mobile-wrap">Performance improvements expected with a minimum of 2 shards</li>
+<li className="whitespace-nowrap mobile-wrap">Requires shard key design</li>
+</ul>
+<h3 className="inline-block mb-2 text-xl tracking-tight text-gray-900 dark:text-white mt-4">Documentation reference:</h3>
+<div className="bg-gray-800 rounded-md p-4 overflow-x-auto text-white">
+<pre className="whitespace-pre-wrap"><code><span className="text-blue-400">{"https://docs.aws.amazon.com/documentdb/latest/developerguide/elastic-best-practices.html#scaling"}</span></code></pre>
+</div>
+</div>
+<div className="mt-6">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Solution Comparison Matrix</h2>
+<p className="text-gray-700 dark:text-gray-400">The table below provides a comprehensive comparison of the different MongoDB deployment options.</p>
+<h3 className="inline-block mb-2 text-xl tracking-tight text-gray-900 dark:text-white mt-4">Comparison Criteria:</h3>
+<ul className="max-w-md space-y-1 text-gray-700 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap">Full control and custom configuration</li>
+<li className="whitespace-nowrap mobile-wrap">Operational overhead minimization</li>
+<li className="whitespace-nowrap mobile-wrap">Security and compliance</li>
+<li className="whitespace-nowrap mobile-wrap">Global deployment and auto-scaling</li>
+<li className="whitespace-nowrap mobile-wrap">Rapid deployment and development environment</li>
+<li className="whitespace-nowrap mobile-wrap">Cost optimization</li>
+</ul>
+<div className="bg-gray-800 rounded-md p-4 overflow-x-auto text-white mt-4">
+<pre className="whitespace-pre-wrap"><code><span className="text-purple-400">{"Atlas vs EC2 Marketplace Summary"}</span>{"\n\n"}<span className="text-blue-400">{"MongoDB Atlas:"}</span>{"\n✅ Fully-Managed\n✅ Automatic scaling\n✅ Built-in security\n✅ No GC (no \"Stop the world\" pauses)\n❌ Higher cost\n❌ Limited customization\n\n"}<span className="text-green-400">{"EC2 Marketplace:"}</span>{"\n✅ Complete control\n✅ Custom configuration\n✅ Potential cost savings\n❌ Self-managed operation\n❌ Manual security configuration\n❌ Manual scaling"}</code></pre>
+</div>
+<h3 className="inline-block mb-2 text-xl tracking-tight text-gray-900 dark:text-white mt-4">DocumentDB Elastic Cluster advantages:</h3>
+<div className="bg-gray-800 rounded-md p-4 overflow-x-auto text-white">
+<pre className="whitespace-pre-wrap"><code><span className="text-yellow-400">{"Advantages:"}</span>{"\n- Serverless architecture\n- Automatic scaling\n- Minimized maintenance impact\n- MongoDB 5.0 support\n\n"}<span className="text-red-400">{"Limitations:"}</span>{"\n- Transaction support needs verification\n- Requires shard key design\n- Minimum 2 shards required"}</code></pre>
+</div>
+</div>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+{/* Background */}
+<rect width="800" height="450" fill="#f8f9fa" rx="10" ry="10" />
+{/* Title */}
+<text x="400" y="40" fontFamily="Arial" fontSize="24" textAnchor="middle" fontWeight="bold">Solution Recommendations</text>
+{/* DocumentDB Instance-based Box */}
+<rect x="50" y="80" width="220" height="320" fill="#e6f7ff" stroke="#1890ff" strokeWidth="2" rx="10" ry="10" />
+<text x="160" y="110" fontFamily="Arial" fontSize="18" textAnchor="middle" fontWeight="bold">DocumentDB Instance</text>
+{/* DocumentDB Elastic Box */}
+<rect x="290" y="80" width="220" height="320" fill="#d9f7be" stroke="#52c41a" strokeWidth="2" rx="10" ry="10" />
+<text x="400" y="110" fontFamily="Arial" fontSize="18" textAnchor="middle" fontWeight="bold">DocumentDB Elastic</text>
+{/* MongoDB Atlas Box */}
+<rect x="530" y="80" width="220" height="320" fill="#fff2e8" stroke="#fa8c16" strokeWidth="2" rx="10" ry="10" />
+<text x="640" y="110" fontFamily="Arial" fontSize="18" textAnchor="middle" fontWeight="bold">MongoDB Atlas</text>
+{/* Current Solution */}
+<text x="160" y="140" fontFamily="Arial" fontSize="14" textAnchor="middle" fontStyle="italic">Current Solution</text>
+{/* DocumentDB Instance Issues */}
+<rect x="70" y="160" width="180" height="30" fill="#ffc9c9" stroke="#cf1322" strokeWidth="1" rx="5" ry="5" />
+<text x="160" y="180" fontFamily="Arial" fontSize="12" textAnchor="middle">No Zero-downtime Deployment</text>
+<rect x="70" y="200" width="180" height="30" fill="#ffc9c9" stroke="#cf1322" strokeWidth="1" rx="5" ry="5" />
+<text x="160" y="220" fontFamily="Arial" fontSize="12" textAnchor="middle">Performance Issues</text>
+<rect x="70" y="240" width="180" height="30" fill="#ffc9c9" stroke="#cf1322" strokeWidth="1" rx="5" ry="5" />
+<text x="160" y="260" fontFamily="Arial" fontSize="12" textAnchor="middle">Spring Integration Problems</text>
+<rect x="70" y="280" width="180" height="30" fill="#ffc9c9" stroke="#cf1322" strokeWidth="1" rx="5" ry="5" />
+<text x="160" y="300" fontFamily="Arial" fontSize="12" textAnchor="middle">GC Tuning Required</text>
+<rect x="70" y="320" width="180" height="30" fill="#ffc9c9" stroke="#cf1322" strokeWidth="1" rx="5" ry="5" />
+<text x="160" y="340" fontFamily="Arial" fontSize="12" textAnchor="middle">Unpredictable CPU Spikes</text>
+{/* DocumentDB Elastic Features */}
+<rect x="310" y="160" width="180" height="30" fill="#d9f7be" stroke="#52c41a" strokeWidth="1" rx="5" ry="5" />
+<text x="400" y="180" fontFamily="Arial" fontSize="12" textAnchor="middle">Serverless Architecture</text>
+<rect x="310" y="200" width="180" height="30" fill="#d9f7be" stroke="#52c41a" strokeWidth="1" rx="5" ry="5" />
+<text x="400" y="220" fontFamily="Arial" fontSize="12" textAnchor="middle">Automatic Scaling</text>
+<rect x="310" y="240" width="180" height="30" fill="#d9f7be" stroke="#52c41a" strokeWidth="1" rx="5" ry="5" />
+<text x="400" y="260" fontFamily="Arial" fontSize="12" textAnchor="middle">Minimal Maintenance Impact</text>
+<rect x="310" y="280" width="180" height="30" fill="#fff1b8" stroke="#d48806" strokeWidth="1" rx="5" ry="5" />
+<text x="400" y="300" fontFamily="Arial" fontSize="12" textAnchor="middle">Transaction Support (Verify)</text>
+<rect x="310" y="320" width="180" height="30" fill="#fff1b8" stroke="#d48806" strokeWidth="1" rx="5" ry="5" />
+<text x="400" y="340" fontFamily="Arial" fontSize="12" textAnchor="middle">Requires Shard Key Design</text>
+{/* MongoDB Atlas Features */}
+<rect x="550" y="160" width="180" height="30" fill="#d9f7be" stroke="#52c41a" strokeWidth="1" rx="5" ry="5" />
+<text x="640" y="180" fontFamily="Arial" fontSize="12" textAnchor="middle">Fully-Managed Service</text>
+<rect x="550" y="200" width="180" height="30" fill="#d9f7be" stroke="#52c41a" strokeWidth="1" rx="5" ry="5" />
+<text x="640" y="220" fontFamily="Arial" fontSize="12" textAnchor="middle">No GC (No "Stop the world")</text>
+<rect x="550" y="240" width="180" height="30" fill="#d9f7be" stroke="#52c41a" strokeWidth="1" rx="5" ry="5" />
+<text x="640" y="260" fontFamily="Arial" fontSize="12" textAnchor="middle">One-click Global Deployment</text>
+<rect x="550" y="280" width="180" height="30" fill="#d9f7be" stroke="#52c41a" strokeWidth="1" rx="5" ry="5" />
+<text x="640" y="300" fontFamily="Arial" fontSize="12" textAnchor="middle">Spring Framework Compatible</text>
+<rect x="550" y="320" width="180" height="30" fill="#ffc9c9" stroke="#cf1322" strokeWidth="1" rx="5" ry="5" />
+<text x="640" y="340" fontFamily="Arial" fontSize="12" textAnchor="middle">Higher Cost</text>
+{/* Conclusion */}
+<text x="400" y="420" fontFamily="Arial" fontSize="16" textAnchor="middle" fontWeight="bold">Recommended Options: DocumentDB Elastic or MongoDB Atlas</text>
+</svg>
+<div className="mt-6">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Conclusion and Next Steps</h2>
+<p className="text-gray-700 dark:text-gray-400">Based on the analysis of the current issues with DocumentDB instance-based clusters and the evaluation of alternatives, two main options emerge as viable solutions to address the existing challenges.</p>
+<h3 className="inline-block mb-2 text-xl tracking-tight text-gray-900 dark:text-white mt-4">Recommended options:</h3>
+<ul className="max-w-md space-y-1 text-gray-700 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap">AWS DocumentDB Elastic Cluster <ul className="pl-5 mt-2 space-y-1 list-disc"> <li>Remains within AWS ecosystem</li> <li>Addresses maintenance and scaling issues</li> <li>Need to verify transaction support requirements</li> <li>Requires shard key design</li> </ul></li>
+<li className="whitespace-nowrap mobile-wrap">MongoDB Atlas <ul className="pl-5 mt-2 space-y-1 list-disc"> <li>Best performance and compatibility</li> <li>Eliminates GC-related issues</li> <li>Spring framework compatibility</li> <li>Higher cost structure</li> </ul></li>
+</ul>
+<h3 className="inline-block mb-2 text-xl tracking-tight text-gray-900 dark:text-white mt-4">Required Actions:</h3>
+<ul className="max-w-md space-y-1 text-gray-700 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap">Evaluate transaction usage in current application to determine compatibility with Elastic Cluster</li>
+<li className="whitespace-nowrap mobile-wrap">Design shard key strategy for both options</li>
+<li className="whitespace-nowrap mobile-wrap">Conduct cost analysis comparing both solutions</li>
+<li className="whitespace-nowrap mobile-wrap">Test performance with representative workloads</li>
+</ul>
+</div>
+</div>

@@ -1,6 +1,12 @@
+import type { ComponentType } from 'react';
+
 export type BlogCategory = 'software-engineer' | 'other';
 
-export interface BlogPost {
+export interface MdxComponentProps {
+  components?: Record<string, ComponentType<Record<string, unknown>>>;
+}
+
+export interface BlogPostFrontmatter {
   id: string;
   title: string;
   description: string;
@@ -8,8 +14,12 @@ export interface BlogPost {
   date: string;
   updatedDate?: string;
   tags?: string[];
-  content: string;
   image?: string;
+  keywords?: string;
 }
 
-export interface BlogPostMetadata extends Omit<BlogPost, 'content'> {}
+export interface BlogPost extends BlogPostFrontmatter {
+  Component: ComponentType<MdxComponentProps>;
+}
+
+export type BlogPostMetadata = Omit<BlogPost, 'Component'>;

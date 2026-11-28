@@ -77,7 +77,7 @@ const ImageConverter: React.FC = () => {
     try {
       setError(null);
       await performConversion();
-    } catch (err) {
+    } catch {
       setError('Failed to convert image. Please try again.');
     }
   };

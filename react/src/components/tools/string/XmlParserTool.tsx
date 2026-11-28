@@ -15,7 +15,9 @@ const XmlParserTool: React.FC = () => {
     input,
     output,
     error,
+    indentLevel,
     setInput,
+    setIndentLevel,
     parseXml,
     copyToClipboard,
     clearAll
@@ -75,6 +77,22 @@ const XmlParserTool: React.FC = () => {
         </div>
 
         {/* Controls */}
+        <div className="mb-6">
+          <label htmlFor="xml-indent-level" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+            Indent
+          </label>
+          <select
+            id="xml-indent-level"
+            className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+            value={indentLevel}
+            onChange={(e) => setIndentLevel(parseInt(e.target.value, 10) as 2 | 4 | 8)}
+          >
+            <option value={2}>2 spaces</option>
+            <option value={4}>4 spaces</option>
+            <option value={8}>8 spaces</option>
+          </select>
+        </div>
+
         <div className="mb-6 flex gap-4">
           <button
             onClick={parseXml}

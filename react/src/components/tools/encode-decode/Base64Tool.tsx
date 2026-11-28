@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import {useBase64} from './useBase64';
 import SEOHead from '../../SEOHead';
 import { seoData } from '../../../data/seoData';
@@ -112,7 +113,7 @@ const Base64Tool: React.FC = () => {
                     <div className="bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-500 p-4 mb-6">
                         <p className="text-amber-800 dark:text-amber-200 font-bold">Important Notice:</p>
                         <p className="text-amber-700 dark:text-amber-300">
-                            Base64 is <strong>NOT encryption</strong>. It is a simple data transformation. Anyone can easily decode a Base64 string back to its original form. Never use Base64 to "hide" or "secure" sensitive passwords or private data. For actual security, use the <a href="/tools/encrypt-decrypt/aes" className="underline">AES Encryption Tool</a>.
+                            Base64 is <strong>NOT encryption</strong>. It is a simple data transformation. Anyone can easily decode a Base64 string back to its original form. Never use Base64 to "hide" or "secure" sensitive passwords or private data. For actual security, use the <Link to="/tools/encrypt-decrypt/aes" className="underline">AES Encryption Tool</Link>.
                         </p>
                     </div>
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { parseString, Builder } from 'xml2js';
 import type { ParserOptions } from 'xml2js';
 import { toast } from 'react-toastify';
@@ -20,96 +20,118 @@ export const useXmlParser = (): UseXmlParserReturn => {
   const [output, setOutput] = useState('');
   const [error, setError] = useState('');
   const [indentLevel, setIndentLevel] = useState<2 | 4 | 8>(2);
+  const [hasParsed, setHasParsed] = useState(false);
 
-  // Format XML with indentation (similar to legacy implementation)
-  const formatXml = (xml: string): string => {
+  const formatXml = useCallback((xml: string, spaces: 2 | 4 | 8): string => {
     let formatted = '';
     let indent = 0;
-    const tab = '  '; // 2 spaces for indentation
-
-    // Split by tags and content
+    const tab = ' '.repeat(spaces);
     const nodes = xml.match(/<[^>]+>|[^<>]+/g) || [];
-    
-    nodes.forEach((node) => {
-      node = node.trim();
+
+    nodes.forEach((rawNode) => {
+      const node = rawNode.trim();
       if (!node) return;
 
       if (node.startsWith('</')) {
-        // Closing tag
         indent = Math.max(0, indent - 1);
         formatted += `${tab.repeat(indent)}${node}\n`;
+      } else if (node.startsWith('<?') || node.startsWith('<!')) {
+        formatted += `${tab.repeat(indent)}${node}\n`;
       } else if (node.startsWith('<') && !node.endsWith('/>')) {
-        // Opening tag
         formatted += `${tab.repeat(indent)}${node}\n`;
         indent++;
       } else if (node.startsWith('<') && node.endsWith('/>')) {
-        // Self-closing tag
         formatted += `${tab.repeat(indent)}${node}\n`;
       } else {
-        // Text content
         formatted += `${tab.repeat(indent)}${node}\n`;
       }
     });
 
     return formatted.trim();
-  };
+  }, []);
+
+  const validateAndFormat = useCallback(
+    (xmlString: string, spaces: 2 | 4 | 8) => {
+      if (typeof DOMParser !== 'undefined') {
+        const doc = new DOMParser().parseFromString(xmlString, 'application/xml');
+        const parserError = doc.querySelector('parsererror');
+        if (parserError) {
+          throw new Error(parserError.textContent?.trim() || 'Invalid XML syntax');
+        }
+        return formatXml(xmlString, spaces);
+      }
+
+      return null;
+    },
+    [formatXml]
+  );
 
   const parseXml = () => {
+    const xmlString = input.trim();
+    if (!xmlString) {
+      setError('Please enter some XML to parse');
+      setOutput('');
+      setHasParsed(false);
+      return;
+    }
+
     try {
-      const xmlString = input.trim();
-      if (!xmlString) {
-        setError('Please enter some XML to parse');
-        setOutput('');
+      const directResult = validateAndFormat(xmlString, indentLevel);
+      if (directResult !== null) {
+        setOutput(directResult);
+        setError('');
+        setHasParsed(true);
         return;
       }
 
-      // First, try to format the XML directly
-      try {
-        const formatted = formatXml(xmlString);
-        setOutput(formatted);
-        setError('');
-      } catch (err) {
-        // If direct formatting fails, try parsing with xml2js as fallback
-        const options: ParserOptions = {
-          explicitArray: false,
-          explicitRoot: false,
-          mergeAttrs: true,
-          normalize: true,
-          trim: true
-        };
-        
-        parseString(xmlString, options, (err: Error | null, result: any) => {
-          if (err) {
-            setError(`Error parsing XML: ${err.message}`);
-            setOutput('');
-            return;
-          }
-          
-          try {
-            // Convert back to XML with pretty print
-            const builder = new Builder({
-              renderOpts: { 
-                pretty: true, 
-                indent: '  ',
-                newline: '\n'
-              }
-            });
-            const formattedXml = builder.buildObject(result);
-            setOutput(formattedXml);
-            setError('');
-          } catch (buildErr) {
-            const error = buildErr instanceof Error ? buildErr : new Error('Unknown error building XML');
-            setError(`Error formatting XML: ${error.message}`);
-            setOutput('');
-          }
-        });
-      }
+      const options: ParserOptions = {
+        explicitArray: false,
+        explicitRoot: false,
+        mergeAttrs: true,
+        normalize: true,
+        trim: true
+      };
+
+      parseString(xmlString, options, (parseErr: Error | null, result: unknown) => {
+        if (parseErr) {
+          setError(`Error parsing XML: ${parseErr.message}`);
+          setOutput('');
+          setHasParsed(false);
+          return;
+        }
+
+        try {
+          const builder = new Builder({
+            renderOpts: {
+              pretty: true,
+              indent: ' '.repeat(indentLevel),
+              newline: '\n'
+            }
+          });
+          setOutput(builder.buildObject(result));
+          setError('');
+          setHasParsed(true);
+        } catch (buildErr) {
+          const errObj = buildErr instanceof Error ? buildErr : new Error('Unknown error building XML');
+          setError(`Error formatting XML: ${errObj.message}`);
+          setOutput('');
+          setHasParsed(false);
+        }
+      });
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Unknown error');
-      setError(`Error: ${error.message}`);
+      const errObj = err instanceof Error ? err : new Error('Unknown error');
+      setError(`Error parsing XML: ${errObj.message}`);
       setOutput('');
+      setHasParsed(false);
     }
   };
+
+  useEffect(() => {
+    if (hasParsed && !error && input.trim()) {
+      const formatted = formatXml(input.trim(), indentLevel);
+      setOutput(formatted);
+    }
+  }, [indentLevel, hasParsed, error, input, formatXml]);
 
   const copyToClipboard = async (): Promise<boolean> => {
     try {
@@ -118,7 +140,6 @@ export const useXmlParser = (): UseXmlParserReturn => {
       return true;
     } catch (err) {
       console.error('Copy failed: ', err);
-      // Fallback for older browsers
       try {
         const textArea = document.createElement('textarea');
         textArea.value = output;
@@ -129,9 +150,8 @@ export const useXmlParser = (): UseXmlParserReturn => {
         if (successful) {
           toast.success('Copied to clipboard!');
           return true;
-        } else {
-          throw new Error('Copy command failed');
         }
+        throw new Error('Copy command failed');
       } catch (fallbackErr) {
         console.error('Fallback copy failed: ', fallbackErr);
         toast.error('Failed to copy to clipboard');
@@ -144,6 +164,7 @@ export const useXmlParser = (): UseXmlParserReturn => {
     setInput('');
     setOutput('');
     setError('');
+    setHasParsed(false);
   };
 
   return {

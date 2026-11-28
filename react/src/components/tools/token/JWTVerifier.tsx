@@ -6,12 +6,18 @@ interface VerificationResult {
   error?: string;
 }
 
+interface DecodedJWT {
+  header: Record<string, unknown>;
+  payload: Record<string, unknown>;
+  signature: string;
+}
+
 const JWTVerifier: React.FC = () => {
   const [token, setToken] = useState('');
   const [secret, setSecret] = useState('');
   const [keyType, setKeyType] = useState<'secret' | 'public'>('secret');
   const [verificationResult, setVerificationResult] = useState<VerificationResult | null>(null);
-  const [decodedJWT, setDecodedJWT] = useState<any>(null);
+  const [decodedJWT, setDecodedJWT] = useState<DecodedJWT | null>(null);
 
   const base64UrlDecode = (str: string): string => {
     let output = str

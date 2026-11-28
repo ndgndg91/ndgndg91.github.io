@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 
 interface DecodedJWT {
-  header: any;
-  payload: any;
+  header: Record<string, unknown>;
+  payload: Record<string, unknown>;
   signature: string;
 }
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Shuffle, Copy, Heart, Download, Palette, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {seoData} from "../../../data/seoData.ts";
@@ -87,97 +87,7 @@ export default function ColorPaletteGenerator() {
     return { hex, rgb, hsl };
   };
 
-  // Generate colors by theme
-  const generateColorsByTheme = (theme: keyof typeof PALETTE_THEMES, count: number): string[] => {
-    const colors: string[] = [];
-
-    switch (theme) {
-      case 'pastel':
-        for (let i = 0; i < count; i++) {
-          const hue = (360 / count) * i + Math.random() * 30;
-          const saturation = 30 + Math.random() * 20;
-          const lightness = 75 + Math.random() * 15;
-          colors.push(hslToHex(hue, saturation, lightness));
-        }
-        break;
-      
-      case 'vibrant':
-        for (let i = 0; i < count; i++) {
-          const hue = (360 / count) * i + Math.random() * 30;
-          const saturation = 70 + Math.random() * 30;
-          const lightness = 50 + Math.random() * 20;
-          colors.push(hslToHex(hue, saturation, lightness));
-        }
-        break;
-      
-      case 'earthy':
-        const earthyHues = [30, 45, 20, 60, 15]; // Brown, beige, olive tones
-        for (let i = 0; i < count; i++) {
-          const hue = earthyHues[i % earthyHues.length] + Math.random() * 20;
-          const saturation = 40 + Math.random() * 30;
-          const lightness = 35 + Math.random() * 25;
-          colors.push(hslToHex(hue, saturation, lightness));
-        }
-        break;
-      
-      case 'monochrome':
-        const baseHue = Math.random() * 360;
-        for (let i = 0; i < count; i++) {
-          const saturation = 10 + Math.random() * 20;
-          const lightness = 20 + (70 / count) * i + Math.random() * 10;
-          colors.push(hslToHex(baseHue, saturation, lightness));
-        }
-        break;
-      
-      case 'sunset':
-        const sunsetHues = [15, 30, 45, 330, 300]; // Orange, red, pink tones
-        for (let i = 0; i < count; i++) {
-          const hue = sunsetHues[i % sunsetHues.length] + Math.random() * 15;
-          const saturation = 60 + Math.random() * 30;
-          const lightness = 50 + Math.random() * 20;
-          colors.push(hslToHex(hue, saturation, lightness));
-        }
-        break;
-      
-      case 'ocean':
-        const oceanHues = [190, 210, 230, 180, 200]; // Blue, teal tones
-        for (let i = 0; i < count; i++) {
-          const hue = oceanHues[i % oceanHues.length] + Math.random() * 20;
-          const saturation = 50 + Math.random() * 30;
-          const lightness = 40 + Math.random() * 30;
-          colors.push(hslToHex(hue, saturation, lightness));
-        }
-        break;
-      
-      case 'forest':
-        const forestHues = [90, 120, 150, 75, 105]; // Green tones
-        for (let i = 0; i < count; i++) {
-          const hue = forestHues[i % forestHues.length] + Math.random() * 15;
-          const saturation = 40 + Math.random() * 30;
-          const lightness = 30 + Math.random() * 25;
-          colors.push(hslToHex(hue, saturation, lightness));
-        }
-        break;
-      
-      case 'candy':
-        for (let i = 0; i < count; i++) {
-          const hue = Math.random() * 360;
-          const saturation = 80 + Math.random() * 20;
-          const lightness = 65 + Math.random() * 20;
-          colors.push(hslToHex(hue, saturation, lightness));
-        }
-        break;
-      
-      default:
-        for (let i = 0; i < count; i++) {
-          colors.push('#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0'));
-        }
-    }
-
-    return colors;
-  };
-
-  const hslToHex = (h: number, s: number, l: number): string => {
+  const hslToHex = useCallback((h: number, s: number, l: number): string => {
     h = h % 360;
     s = Math.max(0, Math.min(100, s)) / 100;
     l = Math.max(0, Math.min(100, l)) / 100;
@@ -208,10 +118,106 @@ export default function ColorPaletteGenerator() {
     };
 
     return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
-  };
+  }, []);
+
+  // Generate colors by theme
+  const generateColorsByTheme = useCallback((theme: keyof typeof PALETTE_THEMES, count: number): string[] => {
+    const colors: string[] = [];
+
+    switch (theme) {
+      case 'pastel':
+        for (let i = 0; i < count; i++) {
+          const hue = (360 / count) * i + Math.random() * 30;
+          const saturation = 30 + Math.random() * 20;
+          const lightness = 75 + Math.random() * 15;
+          colors.push(hslToHex(hue, saturation, lightness));
+        }
+        break;
+      
+      case 'vibrant':
+        for (let i = 0; i < count; i++) {
+          const hue = (360 / count) * i + Math.random() * 30;
+          const saturation = 70 + Math.random() * 30;
+          const lightness = 50 + Math.random() * 20;
+          colors.push(hslToHex(hue, saturation, lightness));
+        }
+        break;
+      
+      case 'earthy': {
+        const earthyHues = [30, 45, 20, 60, 15]; // Brown, beige, olive tones
+        for (let i = 0; i < count; i++) {
+          const hue = earthyHues[i % earthyHues.length] + Math.random() * 20;
+          const saturation = 40 + Math.random() * 30;
+          const lightness = 35 + Math.random() * 25;
+          colors.push(hslToHex(hue, saturation, lightness));
+        }
+        break;
+      }
+
+      case 'monochrome': {
+        const baseHue = Math.random() * 360;
+        for (let i = 0; i < count; i++) {
+          const saturation = 10 + Math.random() * 20;
+          const lightness = 20 + (70 / count) * i + Math.random() * 10;
+          colors.push(hslToHex(baseHue, saturation, lightness));
+        }
+        break;
+      }
+
+      case 'sunset': {
+        const sunsetHues = [15, 30, 45, 330, 300]; // Orange, red, pink tones
+        for (let i = 0; i < count; i++) {
+          const hue = sunsetHues[i % sunsetHues.length] + Math.random() * 15;
+          const saturation = 60 + Math.random() * 30;
+          const lightness = 50 + Math.random() * 20;
+          colors.push(hslToHex(hue, saturation, lightness));
+        }
+        break;
+      }
+
+      case 'ocean': {
+        const oceanHues = [190, 210, 230, 180, 200]; // Blue, teal tones
+        for (let i = 0; i < count; i++) {
+          const hue = oceanHues[i % oceanHues.length] + Math.random() * 20;
+          const saturation = 50 + Math.random() * 30;
+          const lightness = 40 + Math.random() * 30;
+          colors.push(hslToHex(hue, saturation, lightness));
+        }
+        break;
+      }
+
+      case 'forest': {
+        const forestHues = [90, 120, 150, 75, 105]; // Green tones
+        for (let i = 0; i < count; i++) {
+          const hue = forestHues[i % forestHues.length] + Math.random() * 15;
+          const saturation = 40 + Math.random() * 30;
+          const lightness = 30 + Math.random() * 25;
+          colors.push(hslToHex(hue, saturation, lightness));
+        }
+        break;
+      }
+      
+      case 'candy':
+        for (let i = 0; i < count; i++) {
+          const hue = Math.random() * 360;
+          const saturation = 80 + Math.random() * 20;
+          const lightness = 65 + Math.random() * 20;
+          colors.push(hslToHex(hue, saturation, lightness));
+        }
+        break;
+      
+      default:
+        for (let i = 0; i < count; i++) {
+          colors.push('#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0'));
+        }
+    }
+
+    return colors;
+  }, [hslToHex]);
 
   // Generate new palette
-  const generateNewPalette = () => {
+  const hasInitializedRef = useRef(false);
+  const generateNewPalette = useCallback(() => {
     const colors = generateColorsByTheme(selectedTheme, colorCount);
     const newPalette: ColorPalette = {
       id: Date.now().toString(),
@@ -221,7 +227,7 @@ export default function ColorPaletteGenerator() {
     };
     setCurrentPalette(newPalette);
     toast.success('New palette generated!');
-  };
+  }, [selectedTheme, colorCount, generateColorsByTheme]);
 
   // Copy color
   const copyColor = (color: string) => {
@@ -288,10 +294,11 @@ ${currentPalette.colors.map((color, index) =>
 
   // Generate initial palette
   useEffect(() => {
-    if (isMounted) {
+    if (isMounted && !hasInitializedRef.current) {
+      hasInitializedRef.current = true;
       generateNewPalette();
     }
-  }, [isMounted]);
+  }, [isMounted, generateNewPalette]);
 
   return (
       <>

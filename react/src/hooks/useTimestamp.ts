@@ -53,7 +53,7 @@ const useTimestamp = () => {
     update();
     const interval = setInterval(update, 1000);
     return () => clearInterval(interval);
-  }, [selectedTimezone]);
+  }, [selectedTimezone, isMounted]);
 
   // Format datetime for a specific timezone
   const formatDatetime = (date: Date, timezone: string, setter: (value: string) => void) => {
@@ -92,13 +92,14 @@ const useTimestamp = () => {
   };
 
   // Convert timestamp to datetime
-  const convertTimestampToDatetime = useCallback(() => {
-    if (!timestampInput || isNaN(Number(timestampInput))) {
+  const convertTimestampToDatetime = useCallback((overrideInput?: unknown) => {
+    const raw = typeof overrideInput === 'string' ? overrideInput : timestampInput;
+    if (!raw || isNaN(Number(raw))) {
       setConvertedDatetime('Please enter a valid Unix Timestamp');
       return;
     }
 
-    const timestamp = parseInt(timestampInput) * 1000;
+    const timestamp = parseInt(raw, 10) * 1000;
     const date = new Date(timestamp);
     
     if (isNaN(date.getTime())) {

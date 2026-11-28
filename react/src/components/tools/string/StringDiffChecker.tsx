@@ -53,9 +53,51 @@ const StringDiffChecker: React.FC = () => {
 
   // Render diff line with highlighted differences
   const renderDiffLine = (line: DiffLine) => {
+    if (line.status === 'diff' && line.content2) {
+      return (
+        <div key={line.lineNum} className="flex items-start gap-4 font-mono text-sm">
+          <span className="w-10 text-right text-gray-500 dark:text-gray-400 shrink-0">
+            {line.lineNum}
+          </span>
+          <div className="flex-1 space-y-1">
+            <div className="bg-red-50/70 dark:bg-red-950/30 px-2 py-0.5 rounded">
+              <span className="text-red-600 dark:text-red-400 mr-2 select-none">-</span>
+              {line.content.map((word, idx) => (
+                <span
+                  key={`rem-${idx}`}
+                  className={
+                    word.status === 'removed'
+                      ? 'bg-red-100 text-red-900 dark:bg-red-900/50 dark:text-red-100 line-through'
+                      : 'text-gray-900 dark:text-white'
+                  }
+                >
+                  {word.word}{' '}
+                </span>
+              ))}
+            </div>
+            <div className="bg-green-50/70 dark:bg-green-950/30 px-2 py-0.5 rounded">
+              <span className="text-green-600 dark:text-green-400 mr-2 select-none">+</span>
+              {line.content2.map((word, idx) => (
+                <span
+                  key={`add-${idx}`}
+                  className={
+                    word.status === 'added'
+                      ? 'bg-green-100 text-green-900 dark:bg-green-900/50 dark:text-green-100'
+                      : 'text-gray-900 dark:text-white'
+                  }
+                >
+                  {word.word}{' '}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
-      <div key={line.lineNum} className="flex items-start gap-4">
-        <span className="w-10 text-right text-gray-500 dark:text-gray-400">
+      <div key={line.lineNum} className="flex items-start gap-4 font-mono text-sm">
+        <span className="w-10 text-right text-gray-500 dark:text-gray-400 shrink-0">
           {line.lineNum}
         </span>
         <div className="flex-1">

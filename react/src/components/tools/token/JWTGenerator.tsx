@@ -72,7 +72,7 @@ const JWTGenerator: React.FC = () => {
 
       // Convert ArrayBuffer to Base64URL
       const signatureBytes = new Uint8Array(signatureBuffer);
-      let signatureBase64 = btoa(String.fromCharCode.apply(null, Array.from(signatureBytes)));
+      const signatureBase64 = btoa(String.fromCharCode.apply(null, Array.from(signatureBytes)));
       const signature = signatureBase64.replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
 
       // Complete JWT

@@ -1,5 +1,7 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useIsMounted } from '../hooks/useIsMounted';
+import { triggerAddBookmark } from '../utils/bookmark';
 
 interface HeaderProps {
   darkMode: boolean;
@@ -22,12 +24,12 @@ const Header: React.FC<HeaderProps> = ({
       <div className="bg-white dark:bg-gray-950 border-b border-gray-950/5 dark:border-white/10 h-full">
         <div className="flex h-full items-center justify-between gap-8 px-4 sm:px-6">
           <div className="flex items-center gap-4">
-            <a className="shrink-0" aria-label="Home" href="/">
+            <Link className="shrink-0" aria-label="Home" to="/">
               <svg width="200" height="60" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
                 <text x="100" y="35" fontSize="20" textAnchor="middle" fill="currentColor" className="text-gray-950 dark:text-white">Developer Playground</text>
                 <text x="100" y="50" fontSize="10" textAnchor="middle" fill="currentColor" className="text-gray-600 dark:text-gray-400">Giri's Place</text>
               </svg>
-            </a>
+            </Link>
           </div>
           
           {/* Desktop Navigation Buttons */}
@@ -49,12 +51,17 @@ const Header: React.FC<HeaderProps> = ({
                 </svg>
               )}
             </button>
-            <a id="addBookmark" className="inline-flex items-center gap-1.5 rounded-full bg-gray-950/5 px-3 py-1.5 text-sm/6 font-medium text-gray-950 hover:bg-gray-950/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10" href="#">
+            <button
+              id="addBookmark"
+              type="button"
+              onClick={triggerAddBookmark}
+              className="inline-flex items-center gap-1.5 rounded-full bg-gray-950/5 px-3 py-1.5 text-sm/6 font-medium text-gray-950 hover:bg-gray-950/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" className="size-4 fill-gray-600 dark:fill-gray-400">
                 <path fillRule="evenodd" d="M4 2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14l-4-2-4 2V2Z" clipRule="evenodd"/>
               </svg>
               Add Bookmark
-            </a>
+            </button>
             <a href="https://www.buymeacoffee.com/ndgndg91" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1.5 text-sm/6 font-medium text-amber-600 hover:bg-amber-500/20 dark:bg-amber-500/20 dark:text-amber-400 dark:hover:bg-amber-500/30">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="size-4 fill-amber-600 dark:fill-amber-400">
                 <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59-8 8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H10.9v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.04c.1 1.7 1.36 2.66 2.86 2.97V19h2.34v-1.67c1.52-.29 2.72-1.16 2.73-2.77-.01-2.2-1.9-2.96-3.66-3.42z"/>

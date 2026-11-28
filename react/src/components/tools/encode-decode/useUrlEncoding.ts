@@ -22,7 +22,7 @@ export const useUrlEncoding = () => {
           .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
           .join('&');
         setOutput(`${url.origin}${url.pathname}${encodedParams ? '?' + encodedParams : ''}`);
-      } catch (e) {
+      } catch {
         // If not a valid URL, just encode the whole string
         setOutput(encodeURIComponent(input));
       }

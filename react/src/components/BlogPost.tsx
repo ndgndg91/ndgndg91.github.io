@@ -1,18 +1,78 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import type { BlogPost as BlogPostType } from '../types/blog';
 
 interface BlogPostProps {
   post: BlogPostType;
 }
 
+const MdxAnchor: React.FC<Record<string, unknown>> = ({ href, children, ...rest }) => {
+  const hrefStr = typeof href === 'string' ? href : undefined;
+
+  if (hrefStr && hrefStr.startsWith('/') && !hrefStr.startsWith('//')) {
+    const normalizedTo = hrefStr.replace(/\.html($|[?#])/, '$1');
+    return (
+      <Link to={normalizedTo} {...(rest as Record<string, never>)}>
+        {children as React.ReactNode}
+      </Link>
+    );
+  }
+
+  return (
+    <a href={hrefStr} {...(rest as Record<string, never>)}>
+      {children as React.ReactNode}
+    </a>
+  );
+};
+
+const MdxButton: React.FC<Record<string, unknown>> = ({ onClick, children, ...rest }) => {
+  const isCopyButton = rest['data-copy-code'] === 'true' || rest['data-copy-code'] === true;
+
+  const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (typeof onClick === 'function') {
+      (onClick as (e: React.MouseEvent<HTMLButtonElement>) => void)(event);
+    }
+
+    if (isCopyButton) {
+      const container = event.currentTarget.parentElement;
+      const codeText = container?.querySelector('pre, code')?.textContent?.trim() || '';
+      if (codeText) {
+        try {
+          await navigator.clipboard.writeText(codeText);
+          toast.success('Copied to clipboard!');
+        } catch {
+          toast.error('Failed to copy code');
+        }
+      }
+    }
+  };
+
+  return (
+    <button
+      type={typeof rest.type === 'string' ? (rest.type as 'button' | 'submit' | 'reset') : 'button'}
+      onClick={handleClick}
+      {...(rest as Record<string, never>)}
+    >
+      {children as React.ReactNode}
+    </button>
+  );
+};
+
+const mdxComponents = {
+  a: MdxAnchor,
+  button: MdxButton,
+};
+
 const BlogPost: React.FC<BlogPostProps> = ({ post }) => {
+  const ContentComponent = post.Component;
+
   return (
     <article className="max-w-4xl mx-auto py-8">
       {/* Content */}
-      <div
-        className="prose prose-lg max-w-none prose-gray dark:prose-invert prose-headings:font-bold prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-img:rounded-lg prose-pre:bg-gray-800 prose-pre:text-gray-100"
-        dangerouslySetInnerHTML={{ __html: post.content }}
-      />
+      <div className="prose prose-lg max-w-none prose-gray dark:prose-invert prose-headings:font-bold prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-img:rounded-lg prose-pre:bg-gray-800 prose-pre:text-gray-100">
+        <ContentComponent components={mdxComponents} />
+      </div>
 
       {/* Author Box */}
       <div className="mt-16 p-8 bg-gray-50 dark:bg-gray-900/50 rounded-2xl border border-gray-200 dark:border-gray-800 flex flex-col sm:flex-row items-center gap-6">

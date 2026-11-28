@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useIsMounted } from '../hooks/useIsMounted';
 
 const CookieConsent: React.FC = () => {
@@ -29,7 +30,7 @@ const CookieConsent: React.FC = () => {
         <div className="text-sm text-gray-600 dark:text-gray-300">
           <p>
             We use cookies to enhance your browsing experience, serve personalized ads or content, and analyze our traffic. 
-            By clicking "Accept", you consent to our use of cookies as described in our <a href="/policy/privacy" className="text-blue-600 dark:text-blue-400 hover:underline">Privacy Policy</a>.
+            By clicking "Accept", you consent to our use of cookies as described in our <Link to="/policy/privacy" className="text-blue-600 dark:text-blue-400 hover:underline">Privacy Policy</Link>.
           </p>
         </div>
         <div className="flex shrink-0 gap-3">

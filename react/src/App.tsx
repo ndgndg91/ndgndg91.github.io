@@ -13,7 +13,6 @@ import SHA3Page from './components/tools/hash/SHA3Page';
 import AESPage from './components/tools/encrypt-decrypt/AESPage';
 import RSAPage from './components/tools/encrypt-decrypt/RSAPage';
 import Roulette from './components/tools/fun/Roulette';
-import CarDashboard from './components/tools/fun/CarDashboard';
 import IpAddressPage from './components/tools/network/IpAddressPage';
 import ColorPaletteGenerator from './components/tools/fun/ColorPaletteGenerator';
 import Layout from './components/layout/Layout';
@@ -39,12 +38,10 @@ function App() {
 
   // 정적 파일 체크 (이미지, 스타일시트 등 실제 파일들만)
   const isActualStaticFile = STATIC_FILE_EXTENSIONS.filter(ext => ext !== '.html').some(ext => location.pathname.endsWith(ext));
-  if (isActualStaticFile) {
-    return null;
-  }
 
   // Check for dark mode preference on initial load
   useEffect(() => {
+    if (isActualStaticFile) return;
     if (
         localStorage.theme === 'dark' ||
         (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)
@@ -53,10 +50,11 @@ function App() {
     } else {
       setDarkMode(false);
     }
-  }, []);
+  }, [isActualStaticFile]);
 
   // Update dark mode class on HTML element when darkMode changes
   useEffect(() => {
+    if (isActualStaticFile) return;
     if (darkMode) {
       document.documentElement.classList.add('dark');
       localStorage.theme = 'dark';
@@ -64,7 +62,11 @@ function App() {
       document.documentElement.classList.remove('dark');
       localStorage.theme = 'light';
     }
-  }, [darkMode]);
+  }, [darkMode, isActualStaticFile]);
+
+  if (isActualStaticFile) {
+    return null;
+  }
 
   const toggleMobileMenu = () => {
     setMobileMenuOpen(prev => !prev);
@@ -131,6 +133,8 @@ function App() {
                 {/* Blog Routes */}
                 <Route path="/blog/:category/list.html" element={<Navigate to="/blog/:category/list" replace />} />
                 <Route path="/blog/:category/list" element={<BlogListPage />} />
+                <Route path="/blog/software-engineer/list/kafka-basic.html" element={<Navigate to="/blog/software-engineer/list/kafka-basics" replace />} />
+                <Route path="/blog/software-engineer/list/kafka-basic" element={<Navigate to="/blog/software-engineer/list/kafka-basics" replace />} />
                 <Route path="/blog/:category/list/:slug.html" element={<Navigate to="/blog/:category/list/:slug" replace />} />
                 <Route path="/blog/:category/list/:slug" element={<BlogPage />} />
 
@@ -209,10 +213,6 @@ function App() {
                 {/* Roulette Tool Routes */}
                 <Route path="/tools/fun/roulette.html" element={<Navigate to="/tools/fun/roulette" replace />} />
                 <Route path="/tools/fun/roulette" element={<Roulette />} />
-
-                {/* Car Dashboard Tool Routes */}
-                <Route path="/tools/fun/car-dashboard.html" element={<Navigate to="/tools/fun/car-dashboard" replace />} />
-                <Route path="/tools/fun/car-dashboard" element={<CarDashboard />} />
 
                 {/* Color Palette Generator Tool Routes */}
                 <Route path="/tools/fun/color-palette.html" element={<Navigate to="/tools/fun/color-palette" replace />} />

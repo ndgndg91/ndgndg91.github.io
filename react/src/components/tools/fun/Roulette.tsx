@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Play, Plus, Trash2, Settings, RotateCcw, Save, Upload, Volume2, VolumeX, Trophy } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {seoData} from "../../../data/seoData.ts";
@@ -72,7 +72,11 @@ export default function Roulette() {
     
     try {
       if (!audioContextRef.current) {
-        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const AudioCtx =
+          window.AudioContext ||
+          (window as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!AudioCtx) return;
+        audioContextRef.current = new AudioCtx();
       }
       
       const ctx = audioContextRef.current;
@@ -99,13 +103,13 @@ export default function Roulette() {
       oscillator.type = 'sine';
       oscillator.start();
       oscillator.stop(ctx.currentTime + duration);
-    } catch (error) {
+    } catch {
       console.log('Audio not supported');
     }
   };
 
   // Draw roulette
-  const drawRoulette = () => {
+  const drawRoulette = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas || items.length === 0) return;
 
@@ -169,7 +173,7 @@ export default function Roulette() {
       const maxWidth = 80;
       const words = item.text.split(' ');
       let line = '';
-      let lineHeight = 16;
+      const lineHeight = 16;
       let y = 0;
 
       if (ctx.measureText(item.text).width <= maxWidth) {
@@ -225,7 +229,7 @@ export default function Roulette() {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = 2;
     ctx.stroke();
-  };
+  }, [items, rotation]);
 
   // Spin roulette
   const spinRoulette = () => {
@@ -386,7 +390,7 @@ export default function Roulette() {
         if (data.items && Array.isArray(data.items) && data.items.length > 0) {
           setItems(data.items);
           if (data.history) {
-            setSpinHistory(data.history.map((h: any) => ({
+            setSpinHistory(data.history.map((h: { result: string; timestamp: string }) => ({
               ...h,
               timestamp: new Date(h.timestamp)
             })));
@@ -395,7 +399,7 @@ export default function Roulette() {
         } else {
           throw new Error('Invalid file format.');
         }
-      } catch (error) {
+      } catch {
         toast.error('Failed to load file.');
       }
     };
@@ -404,7 +408,7 @@ export default function Roulette() {
 
   useEffect(() => {
     drawRoulette();
-  }, [items, rotation]);
+  }, [drawRoulette]);
 
   return (
       <>

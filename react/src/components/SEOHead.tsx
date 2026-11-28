@@ -1,14 +1,14 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import {
+  SITE_URL,
+  SITE_NAME,
+  toAbsoluteUrl,
+  buildStructuredData,
+  type SEOData,
+} from '../utils/seo';
 
-interface SEOData {
-  title: string;
-  description: string;
-  keywords?: string;
-  canonical?: string;
-  ogType?: string;
-  ogImage?: string;
-}
+export type { ArticleSEOData, SEOData } from '../utils/seo';
 
 const SEOHead: React.FC<SEOData> = ({
   title,
@@ -16,82 +16,90 @@ const SEOHead: React.FC<SEOData> = ({
   keywords,
   canonical,
   ogType = 'website',
-  ogImage = '/favicon.ico'
+  ogImage = '/favicon.ico',
+  article,
 }) => {
   const location = useLocation();
-  const currentUrl = `https://developer-playground.com${location.pathname}`;
+  const currentUrl = `${SITE_URL}${location.pathname}`;
+  const resolvedUrl = canonical || currentUrl;
+  const resolvedImage = toAbsoluteUrl(ogImage);
 
   useEffect(() => {
-    // 페이지 제목 설정
     document.title = title;
 
-    // 기존 메타 태그 제거
     const existingMeta = document.querySelectorAll('meta[data-seo]');
-    existingMeta.forEach(meta => meta.remove());
+    existingMeta.forEach((meta) => meta.remove());
 
-    // 새로운 메타 태그 추가
-    const metaTags = [
+    const metaTags: Array<{ name?: string; property?: string; content: string }> = [
       { name: 'description', content: description },
       { name: 'keywords', content: keywords || '' },
       { property: 'og:type', content: ogType },
       { property: 'og:title', content: title },
       { property: 'og:description', content: description },
-      { property: 'og:url', content: canonical || currentUrl },
-      { property: 'og:image', content: ogImage },
-      { property: 'og:site_name', content: 'Developer Playground | Giri\'s Place' },
+      { property: 'og:url', content: resolvedUrl },
+      { property: 'og:image', content: resolvedImage },
+      { property: 'og:site_name', content: SITE_NAME },
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:title', content: title },
       { name: 'twitter:description', content: description },
-      { name: 'twitter:image', content: ogImage },
+      { name: 'twitter:image', content: resolvedImage },
       { name: 'robots', content: 'index, follow' },
       { name: 'author', content: 'ndgndg91' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1.0' }
-    ].filter(tag => tag.content); // 빈 컨텐츠 제거
+    ];
 
-    metaTags.forEach(({ name, property, content }) => {
-      const meta = document.createElement('meta');
-      if (name) meta.setAttribute('name', name);
-      if (property) meta.setAttribute('property', property);
-      meta.setAttribute('content', content);
-      meta.setAttribute('data-seo', 'true');
-      document.head.appendChild(meta);
-    });
+    if (ogType === 'article' && article) {
+      metaTags.push({ property: 'article:published_time', content: article.publishedTime });
+      if (article.modifiedTime) {
+        metaTags.push({ property: 'article:modified_time', content: article.modifiedTime });
+      }
+      if (article.section) {
+        metaTags.push({ property: 'article:section', content: article.section });
+      }
+      for (const tag of article.tags || []) {
+        metaTags.push({ property: 'article:tag', content: tag });
+      }
+    }
 
-    // Canonical URL 설정
-    let canonicalLink = document.querySelector('link[rel=\"canonical\"]') as HTMLLinkElement;
+    metaTags
+      .filter((tag) => tag.content)
+      .forEach(({ name, property, content }) => {
+        const meta = document.createElement('meta');
+        if (name) meta.setAttribute('name', name);
+        if (property) meta.setAttribute('property', property);
+        meta.setAttribute('content', content);
+        meta.setAttribute('data-seo', 'true');
+        document.head.appendChild(meta);
+      });
+
+    let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonicalLink) {
       canonicalLink = document.createElement('link');
       canonicalLink.rel = 'canonical';
       document.head.appendChild(canonicalLink);
     }
-    canonicalLink.href = canonical || currentUrl;
+    canonicalLink.href = resolvedUrl;
 
-    // 구조화된 데이터 (JSON-LD) 추가
-    const existingJsonLd = document.querySelector('script[type=\"application/ld+json\"][data-seo]');
+    const existingJsonLd = document.querySelector('script[type="application/ld+json"][data-seo]');
     if (existingJsonLd) {
       existingJsonLd.remove();
     }
 
-    const jsonLd = {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      "name": title,
-      "description": description,
-      "url": canonical || currentUrl,
-      "isPartOf": {
-        "@type": "WebSite",
-        "name": "Developer Playground | Giri's Place",
-        "url": "https://developer-playground.com"
-      }
-    };
+    const jsonLd = buildStructuredData({
+      title,
+      description,
+      url: resolvedUrl,
+      ogType,
+      ogImage: resolvedImage,
+      keywords,
+      article,
+    });
 
     const script = document.createElement('script');
     script.type = 'application/ld+json';
     script.setAttribute('data-seo', 'true');
     script.textContent = JSON.stringify(jsonLd);
     document.head.appendChild(script);
-
-  }, [title, description, keywords, canonical, ogType, ogImage, currentUrl]);
+  }, [title, description, keywords, resolvedUrl, ogType, resolvedImage, article]);
 
   return null;
 };

@@ -14,7 +14,7 @@ export const useIsMounted = () => {
       const ua = window.navigator.userAgent;
       const isHeadless = /ReactSnap|Headless|Puppeteer/i.test(ua) || 
                          window.navigator.webdriver || 
-                         (window as any).__IS_REACT_SNAP__;
+                         (window as { __IS_REACT_SNAP__?: boolean }).__IS_REACT_SNAP__;
       
       if (isHeadless) return;
     }

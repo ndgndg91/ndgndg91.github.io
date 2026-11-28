@@ -1,403 +1,209 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- 홈페이지 -->
   <url>
     <loc>https://developer-playground.com/</loc>
-    <lastmod>2025-04-06</lastmod>
+    <lastmod>2026-09-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
-
-  <!-- 블로그 목록 페이지 -->
+  <url>
+    <loc>https://developer-playground.com/about</loc>
+    <lastmod>2026-05-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/policy/privacy</loc>
+    <lastmod>2026-05-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/policy/terms</loc>
+    <lastmod>2026-05-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
   <url>
     <loc>https://developer-playground.com/blog/software-engineer/list/</loc>
-    <lastmod>2025-04-06</lastmod>
+    <lastmod>2026-09-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
-
-  <!-- 블로그 게시물 -->
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/handle-floating-point/</loc>
-    <lastmod>2025-04-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/kafka-basic/</loc>
-    <lastmod>2025-04-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/documentdb-cons/</loc>
-    <lastmod>2025-04-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/r2dbc-conn-pool/</loc>
-    <lastmod>2025-04-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/mcp-filesystem/</loc>
-    <lastmod>2025-04-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/mongo-sharding/</loc>
-    <lastmod>2025-04-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/kafka-consumer-performance/</loc>
-    <lastmod>2025-04-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/simple-distributed-id-generation/</loc>
-    <lastmod>2025-04-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/jvm-warmup/</loc>
-    <lastmod>2025-04-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/about-zgc/</loc>
-    <lastmod>2025-04-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/about-g1gc/</loc>
-    <lastmod>2025-04-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/replay-attack/</loc>
-    <lastmod>2025-04-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/cors-sop/</loc>
-    <lastmod>2025-04-30</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/etag/</loc>
-    <lastmod>2025-05-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/request-context-holder/</loc>
-    <lastmod>2025-05-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/distributed-lock/</loc>
-    <lastmod>2025-07-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/k8s-probes-spring-boot/</loc>
-    <lastmod>2025-05-08</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/graceful-shutdown-spring-boot-kubernetes/</loc>
-    <lastmod>2025-06-26</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/spring-boot-rdbms-deadlock-handling/</loc>
-    <lastmod>2025-07-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- 도구 페이지 -->
-  <url>
-    <loc>https://developer-playground.com/tools/network/ip-address/</loc>
-    <lastmod>2025-05-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
   <url>
     <loc>https://developer-playground.com/tools/encode-decode/base64/</loc>
-    <lastmod>2025-04-06</lastmod>
+    <lastmod>2026-05-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://developer-playground.com/tools/encode-decode/url/</loc>
-    <lastmod>2025-04-06</lastmod>
+    <lastmod>2026-05-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://developer-playground.com/tools/string/json-parser/</loc>
-    <lastmod>2025-04-06</lastmod>
+    <lastmod>2026-05-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://developer-playground.com/tools/string/xml-parser/</loc>
-    <lastmod>2025-04-06</lastmod>
+    <lastmod>2026-05-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://developer-playground.com/tools/string/uuid-generator/</loc>
-    <lastmod>2025-04-06</lastmod>
+    <lastmod>2026-05-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://developer-playground.com/tools/string/random-hex/</loc>
-    <lastmod>2025-04-06</lastmod>
+    <lastmod>2026-05-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://developer-playground.com/tools/string/string-diff-checker/</loc>
-    <lastmod>2025-04-06</lastmod>
+    <lastmod>2026-05-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://developer-playground.com/tools/string/byte-counter/</loc>
-    <lastmod>2025-04-06</lastmod>
+    <lastmod>2026-05-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://developer-playground.com/tools/string/html-escape-unescape/</loc>
-    <lastmod>2025-04-06</lastmod>
+    <lastmod>2026-05-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/tools/string/regex-cheatsheet/</loc>
+    <lastmod>2026-05-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://developer-playground.com/tools/time/timestamp/</loc>
-    <lastmod>2025-04-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/tools/token/jwt/</loc>
-    <lastmod>2025-04-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/tools/hash/sha1/</loc>
-    <lastmod>2025-04-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/tools/hash/sha2/</loc>
-    <lastmod>2025-04-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/tools/hash/sha3/</loc>
-    <lastmod>2025-04-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/tools/encrypt-decrypt/aes/</loc>
-    <lastmod>2025-04-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-playground.com/tools/encrypt-decrypt/rsa/</loc>
-    <lastmod>2025-04-06</lastmod>
+    <lastmod>2026-05-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://developer-playground.com/tools/image/format-converter/</loc>
-    <lastmod>2025-04-06</lastmod>
+    <lastmod>2026-05-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-  
-  <!-- Fun Tools -->
   <url>
-    <loc>https://developer-playground.com/tools/fun/qr-generator/</loc>
-    <lastmod>2025-05-25</lastmod>
+    <loc>https://developer-playground.com/tools/token/jwt/</loc>
+    <lastmod>2026-05-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/tools/hash/sha1/</loc>
+    <lastmod>2026-05-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/tools/hash/sha2/</loc>
+    <lastmod>2026-05-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/tools/hash/sha3/</loc>
+    <lastmod>2026-05-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/tools/encrypt-decrypt/aes/</loc>
+    <lastmod>2026-05-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/tools/encrypt-decrypt/rsa/</loc>
+    <lastmod>2026-05-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://developer-playground.com/tools/fun/roulette/</loc>
-    <lastmod>2025-05-25</lastmod>
+    <lastmod>2026-05-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://developer-playground.com/tools/fun/color-palette/</loc>
-    <lastmod>2025-05-25</lastmod>
+    <lastmod>2026-05-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-
-  <!-- New URL -->
   <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/http-cookie/</loc>
-    <lastmod>2025-05-26</lastmod>
+    <loc>https://developer-playground.com/tools/fun/qr-generator/</loc>
+    <lastmod>2026-05-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-
-  <!-- 정규식 치트시트 페이지 -->
   <url>
-    <loc>https://developer-playground.com/tools/string/regex-cheatsheet/</loc>
-    <lastmod>2025-05-28</lastmod>
+    <loc>https://developer-playground.com/tools/network/ip-address/</loc>
+    <lastmod>2026-05-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-
-  <!-- Actuator Port Separation -->
   <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/actuator-port-separation-mvc-webflux/</loc>
-    <lastmod>2026-01-27</lastmod>
+    <loc>https://developer-playground.com/blog/software-engineer/list/from-wal-to-kafka-the-log/</loc>
+    <lastmod>2026-09-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-
-  <!-- Claude Skills Guide -->
   <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/claude-skills-guide/</loc>
-    <lastmod>2026-01-27</lastmod>
+    <loc>https://developer-playground.com/blog/software-engineer/list/blackrock-buidl-ondo-rwa-case-study/</loc>
+    <lastmod>2026-08-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-
-  <!-- Blockchain -->
   <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/blockchain-end-of-idealism/</loc>
-    <lastmod>2026-03-03</lastmod>
+    <loc>https://developer-playground.com/blog/software-engineer/list/erc3643-trex-token-standard-deep-dive/</loc>
+    <lastmod>2026-08-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-
-  <!-- Kafka Event Ordering Illusion -->
   <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/kafka-event-ordering-illusion/</loc>
-    <lastmod>2026-04-19</lastmod>
+    <loc>https://developer-playground.com/blog/software-engineer/list/korean-securities-sto-infrastructure-and-dvp-settlement/</loc>
+    <lastmod>2026-08-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-
-  <!-- Spring Boot WAS Undertow Optimization -->
   <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/spring-boot-was-undertow-eks-optimization/</loc>
-    <lastmod>2026-04-19</lastmod>
+    <loc>https://developer-playground.com/blog/software-engineer/list/rwa-oracles-proof-of-reserve-and-nav-feeds/</loc>
+    <lastmod>2026-08-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-
-  <!-- Kafka vs Pulsar Ordering -->
   <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/kafka-vs-pulsar-ordering/</loc>
-    <lastmod>2026-04-19</lastmod>
+    <loc>https://developer-playground.com/blog/software-engineer/list/sto-rwa-regulatory-frameworks-korea-vs-us/</loc>
+    <lastmod>2026-08-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-
-  <!-- Spring Cacheable Sync JDK25 -->
   <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/spring-cacheable-sync-jdk25/</loc>
-    <lastmod>2026-04-19</lastmod>
+    <loc>https://developer-playground.com/blog/software-engineer/list/sto-vs-rwa-concept-and-landscape/</loc>
+    <lastmod>2026-08-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-
-  <!-- MySQL DATETIME Rounding -->
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/mysql-datetime-rounding/</loc>
-    <lastmod>2026-04-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- Kafka Consumer OOM -->
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/kafka-consumer-direct-memory-oom/</loc>
-    <lastmod>2026-04-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- k8s cgroup v2 -->
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/k8s-cgroup-v2-jvm-memory/</loc>
-    <lastmod>2026-05-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- AWS DocumentDB Forced Maintenance -->
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/aws-docdb-forced-maintenance/</loc>
-    <lastmod>2026-05-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- Spring Boot + Spring Data MongoDB + Kafka, No Message Loss -->
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/spring-mongo-kafka-no-message-loss/</loc>
-    <lastmod>2026-05-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- CircuitBreaker Tuning for DocDB Failover -->
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/circuit-breaker-tuning-for-failover/</loc>
-    <lastmod>2026-05-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <!-- CSRF HttpOnly Danger -->
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/csrf-httponly-danger/</loc>
-    <lastmod>2026-05-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <!-- Idempotent Kafka Consumer with Mongo Upsert -->
-  <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/idempotent-kafka-consumer-mongo-upsert/</loc>
-    <lastmod>2026-05-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- New posts added in July and May 2026 -->
   <url>
     <loc>https://developer-playground.com/blog/software-engineer/list/async-threadpool-batch-pod-zombie/</loc>
     <lastmod>2026-07-13</lastmod>
@@ -429,6 +235,36 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/idempotent-kafka-consumer-mongo-upsert/</loc>
+    <lastmod>2026-05-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/csrf-httponly-danger/</loc>
+    <lastmod>2026-05-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/circuit-breaker-tuning-for-failover/</loc>
+    <lastmod>2026-05-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/spring-mongo-kafka-no-message-loss/</loc>
+    <lastmod>2026-05-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/aws-docdb-forced-maintenance/</loc>
+    <lastmod>2026-05-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://developer-playground.com/blog/software-engineer/list/eks-upgrade-pv-az-affinity/</loc>
     <lastmod>2026-05-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -441,44 +277,182 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/sto-vs-rwa-concept-and-landscape/</loc>
-    <lastmod>2026-08-28</lastmod>
+    <loc>https://developer-playground.com/blog/software-engineer/list/k8s-cgroup-v2-jvm-memory/</loc>
+    <lastmod>2026-05-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/sto-rwa-regulatory-frameworks-korea-vs-us/</loc>
-    <lastmod>2026-08-28</lastmod>
+    <loc>https://developer-playground.com/blog/software-engineer/list/kafka-vs-pulsar-ordering/</loc>
+    <lastmod>2026-04-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/blackrock-buidl-ondo-rwa-case-study/</loc>
-    <lastmod>2026-08-28</lastmod>
+    <loc>https://developer-playground.com/blog/software-engineer/list/spring-cacheable-sync-jdk25/</loc>
+    <lastmod>2026-04-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/erc3643-trex-token-standard-deep-dive/</loc>
-    <lastmod>2026-08-28</lastmod>
+    <loc>https://developer-playground.com/blog/software-engineer/list/spring-boot-was-undertow-eks-optimization/</loc>
+    <lastmod>2026-04-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/rwa-oracles-proof-of-reserve-and-nav-feeds/</loc>
-    <lastmod>2026-08-28</lastmod>
+    <loc>https://developer-playground.com/blog/software-engineer/list/kafka-event-ordering-illusion/</loc>
+    <lastmod>2026-04-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/korean-securities-sto-infrastructure-and-dvp-settlement/</loc>
-    <lastmod>2026-08-28</lastmod>
+    <loc>https://developer-playground.com/blog/software-engineer/list/kafka-consumer-direct-memory-oom/</loc>
+    <lastmod>2026-04-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://developer-playground.com/blog/software-engineer/list/from-wal-to-kafka-the-log/</loc>
-    <lastmod>2026-09-14</lastmod>
+    <loc>https://developer-playground.com/blog/software-engineer/list/mysql-datetime-rounding/</loc>
+    <lastmod>2026-04-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/blockchain-end-of-idealism/</loc>
+    <lastmod>2026-03-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/actuator-port-separation-mvc-webflux/</loc>
+    <lastmod>2026-01-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/claude-skills-guide/</loc>
+    <lastmod>2026-01-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/spring-boot-rdbms-deadlock-handling/</loc>
+    <lastmod>2025-07-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/graceful-shutdown-spring-boot-kubernetes/</loc>
+    <lastmod>2025-06-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/http-cookie/</loc>
+    <lastmod>2025-05-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/k8s-probes-spring-boot/</loc>
+    <lastmod>2025-05-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/distributed-lock/</loc>
+    <lastmod>2025-07-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/etag/</loc>
+    <lastmod>2025-05-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/request-context-holder/</loc>
+    <lastmod>2025-05-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/cors-sop/</loc>
+    <lastmod>2025-04-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/r2dbc-conn-pool/</loc>
+    <lastmod>2025-04-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/documentdb-cons/</loc>
+    <lastmod>2025-04-113</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/handle-floating-point/</loc>
+    <lastmod>2025-04-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/kafka-consumer-performance/</loc>
+    <lastmod>2025-04-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/mcp-filesystem/</loc>
+    <lastmod>2025-04-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/replay-attack/</loc>
+    <lastmod>2025-04-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/about-g1gc/</loc>
+    <lastmod>2025-03-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/about-zgc/</loc>
+    <lastmod>2025-03-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/jvm-warmup/</loc>
+    <lastmod>2025-03-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/kafka-basics/</loc>
+    <lastmod>2025-03-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/mongo-sharding/</loc>
+    <lastmod>2025-03-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-playground.com/blog/software-engineer/list/simple-distributed-id-generation/</loc>
+    <lastmod>2025-03-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

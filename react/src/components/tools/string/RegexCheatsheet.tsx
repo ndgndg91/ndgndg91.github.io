@@ -3,7 +3,6 @@ import SEOHead from '../../SEOHead';
 import { seoData } from '../../../data/seoData';
 
 const RegexCheatsheet: React.FC = () => {
-  // @ts-ignore
   return (
     <Box sx={{ p: 3 }}>
       <SEOHead

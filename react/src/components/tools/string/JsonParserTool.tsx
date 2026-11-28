@@ -6,10 +6,6 @@ import { Copy, Check } from 'lucide-react';
 import SEOHead from '../../SEOHead';
 import { seoData } from '../../../data/seoData';
 
-export interface JsonParserToolProps {
-  // Add any props here if needed in the future
-}
-
 const JsonParserTool: React.FC = () => {
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [copied, setCopied] = useState(false);

@@ -1,0 +1,65 @@
+---
+id: "spring-batch-completed-trap"
+title: "The Spring Batch COMPLETED Trap: Why It Doesn't Guarantee Business Success"
+description: "Swallowing exceptions in Batch writers creates a silent-failure anti-pattern where a batch is marked COMPLETED even when 100% of rows fail. How to implement proper monitoring and step execution listener controls."
+category: "software-engineer"
+date: "2026-05-11"
+updatedDate: "2026-05-11"
+image: "spring-batch-completed-trap.webp"
+keywords: "Java, Spring Batch, Kotlin, Monitoring, Batch Processing, Software Design"
+tags:
+  - "Java"
+  - "Spring Batch"
+  - "Kotlin"
+  - "Monitoring"
+  - "Batch Processing"
+  - "Software Design"
+---
+
+<nav className="mb-4" aria-label="Breadcrumb">
+<ol className="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+<li><a href="/" className="hover:text-gray-700 dark:hover:text-gray-300">Home</a></li>
+<li className="flex items-center"><svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /> </svg> <a href="/blog/software-engineer/list" className="ml-2 hover:text-gray-700 dark:hover:text-gray-300">Software Engineer</a></li>
+<li className="flex items-center"><svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /> </svg> <span className="ml-2 text-gray-900 dark:text-gray-100 font-medium">Spring Batch COMPLETED Trap</span></li>
+</ol>
+</nav>
+
+<article className="prose prose-lg dark:prose-invert max-w-none">
+<h1 className="text-4xl font-extrabold mb-6 text-gray-900 dark:text-white">The Spring Batch COMPLETED Trap: Why It Doesn't Guarantee Business Success</h1>
+<p className="text-xl text-gray-600 dark:text-gray-300 font-medium mb-8">In Spring Batch, the status <code>COMPLETED</code> sounds reassuring. It indicates that your job ran to completion. But in production systems, this status can mask critical, widespread failures. Here is how swallowing exceptions in batch writers creates monitoring blind spots, and how to design robust batch telemetry.</p>
+<section className="mb-8 border-b border-gray-100 dark:border-gray-800 pb-8">
+<h2 className="text-2xl font-bold mb-4 text-indigo-700 dark:text-indigo-400">1. The Rule: Framework Status != Business Success</h2>
+<p className="mb-4 text-gray-900 dark:text-gray-100">In Spring Batch, a step is marked as <code>COMPLETED</code> if the reader, processor, and writer complete their execution loops without throwing uncaught exceptions to the framework.</p>
+<p className="mb-4 text-gray-900 dark:text-gray-100 font-semibold">It means the code ran. It does not mean the data was processed successfully.</p>
+<p className="mb-4 text-gray-900 dark:text-gray-100">If your writer catches exceptions internally (e.g., to prevent a single bad database row from aborting a 10,000-row batch), you are hiding failures from the framework. If all rows fail but the writer catches the exceptions and logs them, Spring Batch will still report:</p>
+<div className="bg-gray-100 dark:bg-gray-800 p-4 rounded-md text-sm font-mono mb-4 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700">Read Count: 5000 / Write Count: 5000 / Status: COMPLETED</div>
+</section>
+<section className="mb-8 border-b border-gray-100 dark:border-gray-800 pb-8">
+<h2 className="text-2xl font-bold mb-4 text-indigo-700 dark:text-indigo-400">2. The Outage: A Silent 100% Failure</h2>
+<p className="mb-4 text-gray-900 dark:text-gray-100">We encountered this pattern during a routine batch run that synchronizes account status records with our main matching database. During this specific run, the matching database was temporarily unavailable.</p>
+<p className="mb-4 text-gray-900 dark:text-gray-100">The batch writer was configured as follows:</p>
+<div className="my-6">
+<pre className="bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto text-sm font-mono leading-relaxed"><span className="text-purple-400">{"fun"}</span>{" "}<span className="text-blue-400">{"myWriter"}</span>{"(): "}<span className="text-yellow-300">{"ItemWriter"}</span>{"<"}<span className="text-yellow-300">{"UserAccount"}</span>{"> = "}<span className="text-yellow-300">{"ItemWriter"}</span>{" { items ->\n    items.forEach { item ->\n        "}<span className="text-purple-400">{"try"}</span>{" {\n            externalDatabaseService.update(item)\n        } "}<span className="text-purple-400">{"catch"}</span>{" (e: "}<span className="text-yellow-300">{"Exception"}</span>{") {\n            logger.error("}<span className="text-green-400">{"\"Failed to sync account: ${item.id}\""}</span>{", e)\n            "}<span className="text-gray-500">{"// Swallow and continue to next item"}</span>{"\n            "}<span className="text-purple-400">{"return"}</span><span className="text-purple-400">{"@forEach"}</span>{"\n        }\n    }\n}\n"}</pre>
+</div>
+<p className="mb-4 text-gray-900 dark:text-gray-100">Because the writer swallowed all exceptions, 87 sync attempts failed. Yet, the batch step successfully finished, and our Slack notifications reported: <code>Status: COMPLETED</code>.</p>
+<p className="mb-4 text-gray-900 dark:text-gray-100">If operators had not happened to check the error logs for that specific hour, the fact that 87 accounts were out of sync would have gone unnoticed, potentially resulting in data discrepancies and compliance issues.</p>
+</section>
+<section className="mb-8 border-b border-gray-100 dark:border-gray-800 pb-8">
+<h2 className="text-2xl font-bold mb-4 text-indigo-700 dark:text-indigo-400">3. The Solution: Explicit Failure Tracking</h2>
+<p className="mb-4 text-gray-900 dark:text-gray-100">To ensure that batches do not fail silently, we must track and propagate row-level failures.</p>
+<h3 className="text-xl font-bold mb-4 text-indigo-600 dark:text-indigo-300 mt-6">Step 1: Track Failures and Store in ExecutionContext</h3>
+<p className="mb-4 text-gray-900 dark:text-gray-100">Create a writer class that implements <code>StepExecutionListener</code> to retrieve the <code>StepExecution</code> and record failure counts in the thread-safe <code>ExecutionContext</code>:</p>
+<div className="my-6">
+<pre className="bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto text-sm font-mono leading-relaxed"><span className="text-purple-400">{"@Component"}</span>{"\n"}<span className="text-purple-400">{"@StepScope"}</span>{"\n"}<span className="text-purple-400">{"class"}</span>{" "}<span className="text-yellow-300">{"AccountSyncWriter"}</span>{"(\n    "}<span className="text-purple-400">{"private val"}</span>{" externalDatabaseService: "}<span className="text-yellow-300">{"ExternalDatabaseService"}</span>{"\n) : "}<span className="text-yellow-300">{"ItemWriter"}</span>{"<"}<span className="text-yellow-300">{"UserAccount"}</span>{">, "}<span className="text-yellow-300">{"StepExecutionListener"}</span>{" {\n\n    "}<span className="text-purple-400">{"private val"}</span>{" failedCount = "}<span className="text-yellow-300">{"AtomicInteger"}</span>{"("}<span className="text-orange-400">{"0"}</span>{")\n    "}<span className="text-purple-400">{"private lateinit var"}</span>{" stepExecution: "}<span className="text-yellow-300">{"StepExecution"}</span>{"\n\n    "}<span className="text-purple-400">{"override fun"}</span>{" "}<span className="text-blue-400">{"beforeStep"}</span>{"(stepExecution: "}<span className="text-yellow-300">{"StepExecution"}</span>{") {\n        "}<span className="text-purple-400">{"this"}</span>{".stepExecution = stepExecution\n    }\n\n    "}<span className="text-purple-400">{"override fun"}</span>{" "}<span className="text-blue-400">{"write"}</span>{"(chunk: "}<span className="text-yellow-300">{"Chunk"}</span>{"<"}<span className="text-purple-400">{"out"}</span>{" "}<span className="text-yellow-300">{"UserAccount"}</span>{">) {\n        chunk.forEach { item ->\n            "}<span className="text-purple-400">{"try"}</span>{" {\n                externalDatabaseService.update(item)\n            } "}<span className="text-purple-400">{"catch"}</span>{" (e: "}<span className="text-yellow-300">{"Exception"}</span>{") {\n                failedCount.incrementAndGet()\n                stepExecution.executionContext.putInt("}<span className="text-green-400">{"\"failedCount\""}</span>{", failedCount.get())\n                logger.error("}<span className="text-green-400">{"\"Failed to sync ${item.id}\""}</span>{", e)\n            }\n        }\n    }\n\n    "}<span className="text-purple-400">{"override fun"}</span>{" "}<span className="text-blue-400">{"afterStep"}</span>{"(stepExecution: "}<span className="text-yellow-300">{"StepExecution"}</span>{"): "}<span className="text-yellow-300">{"ExitStatus?"}</span>{" {\n        "}<span className="text-purple-400">{"val"}</span>{" failed = failedCount.get()\n        "}<span className="text-purple-400">{"val"}</span>{" read = stepExecution.readCount\n        \n        "}<span className="text-gray-500">{"// Step 3: Force Custom Exit Statuses when failure threshold exceeded"}</span>{"\n        "}<span className="text-purple-400">{"return when"}</span>{" {\n            failed > "}<span className="text-orange-400">{"0"}</span>{" && failed >= (read * "}<span className="text-orange-400">{"0.1"}</span>{") -> "}<span className="text-yellow-300">{"ExitStatus"}</span>{"("}<span className="text-green-400">{"\"COMPLETED_WITH_FAILURES\""}</span>{")\n            "}<span className="text-purple-400">{"else"}</span>{" -> stepExecution.exitStatus\n        }\n    }\n}\n"}</pre>
+</div>
+<h3 className="text-xl font-bold mb-4 text-indigo-600 dark:text-indigo-300 mt-6">Step 2: Expose failures in the Step Summary</h3>
+<p className="mb-4 text-gray-900 dark:text-gray-100">Add the failure count retrieved from the execution context to your notification layout:</p>
+<div className="my-6">
+<pre className="bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto text-sm font-mono leading-relaxed"><span className="text-purple-400">{"val"}</span>{" failedCount = stepExecution.executionContext.getInt("}<span className="text-green-400">{"\"failedCount\""}</span>{", "}<span className="text-orange-400">{"0"}</span>{")\n"}<span className="text-purple-400">{"val"}</span>{" summaryMessage = "}<span className="text-green-400">{"\"\"\"\n    *Batch Step Run Summary*\n    - Read Count: ${stepExecution.readCount}\n    - Write Count: ${stepExecution.writeCount}\n    - Failed Count: $failedCount\n    - Status: ${stepExecution.status}\n\"\"\""}</span>{".trimIndent()\n"}</pre>
+</div>
+</section>
+<section className="mb-8">
+<h2 className="text-2xl font-bold mb-4 text-indigo-700 dark:text-indigo-400">4. Conclusion</h2>
+<p className="mb-4 text-gray-900 dark:text-gray-100">Resilience structures like try-catch blocks are essential to prevent minor database errors from breaking large batch jobs. However, they must be paired with explicit failure tracking. Without it, you are trading minor job restarts for silent data loss. Ensure that your monitoring systems track business success, not just framework completion.</p>
+</section>
+</article>

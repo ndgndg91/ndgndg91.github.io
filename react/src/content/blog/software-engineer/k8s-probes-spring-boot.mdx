@@ -1,0 +1,281 @@
+---
+id: "k8s-probes-spring-boot"
+title: "Spring Boot on EKS: Optimizing Health Probes for Efficient Deployments"
+description: "When deploying Spring Boot applications on Amazon Elastic Kubernetes Service (EKS), managing application health is crucial for reliable service operations. Kubernetes provides three types of health probes—startup, liveness, and readiness—that work together to ensure your applications start correctly, remain responsive, and handle traffic appropriately."
+category: "software-engineer"
+date: "2025-05-08"
+updatedDate: "2025-05-08"
+image: "k8s-probes-spring-boot.webp"
+keywords: "Java, JVM, Performance, JIT, Spring Boot, Code Cache"
+tags:
+  - "Java"
+  - "JVM"
+  - "Performance"
+  - "JIT"
+  - "Spring Boot"
+  - "Code Cache"
+---
+
+<nav className="mb-4" aria-label="Breadcrumb">
+<ol className="flex items-center space-x-2 text-sm text-gray-500">
+<li className="whitespace-nowrap mobile-wrap"><a href="/" className="hover:text-gray-700">Home</a></li>
+<li className="flex items-center"><svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /> </svg> <a href="/blog/software-engineer/list" className="ml-2 hover:text-gray-700">Software Engineer</a></li>
+<li className="flex items-center"><svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /> </svg> <span className="ml-2 text-gray-400">Spring Boot &amp; EKS Probes</span></li>
+</ol>
+</nav>
+
+<header className="mb-8">
+<p className="flex items-center gap-2 font-mono text-xs/6 font-medium tracking-widest text-gray-600 uppercase dark:text-gray-400" data-section="true">Developer Playground</p>
+<h1 data-title="true" className="mt-2 text-3xl font-medium tracking-tight text-gray-950 dark:text-white">Spring Boot on EKS: Optimizing Health Probes for Efficient Deployments</h1>
+<div className="text-sm text-gray-500 mt-2">Updated: May 8, 2025</div>
+</header>
+
+{/* Table of Contents for mobile view */}
+
+<div className="xl:hidden mt-4 mb-6 border rounded p-4 bg-gray-50 dark:bg-gray-800">
+<h3 className="font-bold text-lg mb-2">Table of Contents</h3>
+<ul className="max-w-md space-y-1 text-gray-700 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap"><a href="#k8s-probes" className="text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">Understanding Kubernetes Probes</a></li>
+<li className="whitespace-nowrap mobile-wrap"><a href="#springboot-actuator" className="text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">Spring Boot Actuator Setup</a></li>
+<li className="whitespace-nowrap mobile-wrap"><a href="#probe-optimization" className="text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">Optimizing Probe Timing</a></li>
+<li className="whitespace-nowrap mobile-wrap"><a href="#common-issues" className="text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">Deployment Timing Issues &amp; Solutions</a></li>
+<li className="whitespace-nowrap mobile-wrap"><a href="#example-deployment" className="text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">Optimized Deployment Example</a></li>
+<li className="whitespace-nowrap mobile-wrap"><a href="#monitoring" className="text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">Monitoring &amp; Tuning Deployment Times</a></li>
+</ul>
+</div>
+
+<div className="mt-6 prose dark:prose-invert max-w-none">
+<div className="mt-6" id="introduction">
+<p className="text-gray-700 dark:text-gray-400">When deploying Spring Boot applications on Amazon Elastic Kubernetes Service (EKS), managing application health is crucial for reliable service operations. Kubernetes provides three types of health probes—startup, liveness, and readiness—that work together to ensure your applications start correctly, remain responsive, and handle traffic appropriately.</p>
+<p className="text-gray-700 dark:text-gray-400 mt-3">However, one significant challenge is <strong>probe timing configuration</strong>. If probe settings are too conservative, deployment times become unnecessarily long, while overly aggressive settings can result in errors when the application receives traffic before it's fully ready.</p>
+<p className="text-gray-700 dark:text-gray-400 mt-3">This article focuses on configuring Spring Boot Actuator with basic probe settings and optimizing probe timing to match your application's actual startup time, minimizing deployment delays while maintaining service stability.</p>
+</div>
+<div className="mt-6" id="k8s-probes">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Understanding Kubernetes Probes</h2>
+<p className="text-gray-700 dark:text-gray-400">Kubernetes uses three distinct probe types to determine the health and availability of your containers:</p>
+<div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 mt-4">
+<h3 className="font-bold text-lg text-gray-800 dark:text-gray-200">Probe Types</h3>
+<ul className="space-y-2 text-gray-700 list-disc list-inside dark:text-gray-400 mt-2">
+<li><strong>Startup Probe</strong>: Determines whether the application has started successfully. Disables liveness and readiness checks until it succeeds.</li>
+<li><strong>Liveness Probe</strong>: Verifies if the application is running. If it fails, the container is restarted.</li>
+<li><strong>Readiness Probe</strong>: Checks if the container is ready to receive traffic. If it fails, the pod is removed from service endpoints.</li>
+</ul>
+</div>
+<p className="text-gray-700 dark:text-gray-400 mt-3">Each probe can be configured with the following parameters:</p>
+<ul className="max-w-md space-y-2 text-gray-700 list-disc list-inside dark:text-gray-400 mt-3">
+<li className="whitespace-nowrap mobile-wrap"><strong>initialDelaySeconds</strong>: Seconds after container starts before probe begins</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>periodSeconds</strong>: How often the probe runs (default: 10 seconds)</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>timeoutSeconds</strong>: Seconds after which probe times out (default: 1 second)</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>successThreshold</strong>: Minimum consecutive successes to consider probe successful (default: 1)</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>failureThreshold</strong>: Number of failures before giving up (default: 3)</li>
+</ul>
+</div>
+{/* Kubernetes Probe Flow Diagram */}
+<div className="my-8">
+<svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+{/* Background */}
+<rect width="800" height="400" fill="#f8f9fa" rx="10" ry="10" />
+{/* Title */}
+<text x="400" y="30" fontFamily="Arial" fontSize="18" textAnchor="middle" fontWeight="bold">Kubernetes Probe Flow</text>
+{/* Pod */}
+<rect x="100" y="70" width="600" height="300" fill="#e3f2fd" stroke="#1976d2" strokeWidth="2" rx="8" ry="8" />
+<text x="135" y="95" fontFamily="Arial" fontSize="16" textAnchor="start" fontWeight="bold">Pod</text>
+{/* Container */}
+<rect x="150" y="110" width="500" height="240" fill="#f5f5f5" stroke="#9e9e9e" strokeWidth="2" rx="8" ry="8" />
+<text x="185" y="135" fontFamily="Arial" fontSize="14" textAnchor="start" fontWeight="bold">Container</text>
+{/* Application */}
+<rect x="200" y="155" width="400" height="175" fill="#fff3e0" stroke="#f57c00" strokeWidth="2" rx="8" ry="8" />
+<text x="235" y="180" fontFamily="Arial" fontSize="14" textAnchor="start" fontWeight="bold">Spring Boot Application</text>
+{/* Startup Probe */}
+<rect x="220" y="195" width="360" height="30" fill="#e8f5e9" stroke="#388e3c" strokeWidth="2" rx="4" ry="4" />
+<text x="400" y="215" fontFamily="Arial" fontSize="12" textAnchor="middle">1. Startup Probe: /actuator/health/startup</text>
+{/* Liveness Probe */}
+<rect x="220" y="240" width="360" height="30" fill="#e8f5e9" stroke="#388e3c" strokeWidth="2" rx="4" ry="4" />
+<text x="400" y="260" fontFamily="Arial" fontSize="12" textAnchor="middle">2. Liveness Probe: /actuator/health/liveness</text>
+{/* Readiness Probe */}
+<rect x="220" y="285" width="360" height="30" fill="#e8f5e9" stroke="#388e3c" strokeWidth="2" rx="4" ry="4" />
+<text x="400" y="305" fontFamily="Arial" fontSize="12" textAnchor="middle">3. Readiness Probe: /actuator/health/readiness</text>
+{/* Service Traffic */}
+<path d="M20,200 L100,200" stroke="#333" strokeWidth="2" strokeDasharray="5,5" />
+<polygon points="95,195 100,200 95,205" fill="#333" />
+<text x="60" y="190" fontFamily="Arial" fontSize="10" textAnchor="middle">Traffic</text>
+</svg>
+</div>
+<div className="mt-6" id="springboot-actuator">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Spring Boot Actuator Setup</h2>
+<p className="text-gray-700 dark:text-gray-400">Spring Boot's Actuator provides health endpoints that integrate perfectly with Kubernetes probes:</p>
+{/* Maven 의존성 코드 블록 - 새 디자인 적용 */}
+<div className="mt-8 rounded-lg overflow-hidden">
+<div className="bg-gray-800 text-white p-4">
+<h3 className="font-bold text-lg mb-2">1. Adding Actuator Dependency (Maven)</h3>
+</div>
+<div className="relative bg-gray-900 p-4 overflow-x-auto rounded">
+<button className="absolute right-2 top-2 p-2 text-gray-400 hover:text-gray-100 bg-gray-800 rounded-lg opacity-100 transition-opacity" data-copy-code="true"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /> </svg></button>
+<pre><code id="actuator-dependency-maven" className="language-xml text-white"><span className="text-blue-400">{"<dependency>"}</span>{"\n    "}<span className="text-green-300">{"<groupId>"}</span>{"org.springframework.boot"}<span className="text-green-300">{"</groupId>"}</span>{"\n    "}<span className="text-green-300">{"<artifactId>"}</span>{"spring-boot-starter-actuator"}<span className="text-green-300">{"</artifactId>"}</span>{"\n"}<span className="text-blue-400">{"</dependency>"}</span></code></pre>
+</div>
+</div>
+{/* Gradle 의존성 코드 블록 - 새 디자인 적용 */}
+<div className="mt-8 rounded-lg overflow-hidden">
+<div className="bg-gray-800 text-white p-4">
+<h3 className="font-bold text-lg mb-2">Gradle Configuration</h3>
+</div>
+<div className="relative bg-gray-900 p-4 overflow-x-auto rounded">
+<button className="absolute right-2 top-2 p-2 text-gray-400 hover:text-gray-100 bg-gray-800 rounded-lg opacity-100 transition-opacity" data-copy-code="true"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /> </svg></button>
+<pre><code id="actuator-dependency-gradle" className="language-kotlin text-white"><span className="text-green-500">{"implementation"}</span>{"("}<span className="text-orange-300">{"\"org.springframework.boot:spring-boot-starter-actuator\""}</span>{")"}</code></pre>
+</div>
+</div>
+{/* YAML 구성 코드 블록 - 새 디자인 적용 */}
+<div className="mt-8 rounded-lg overflow-hidden">
+<div className="bg-gray-800 text-white p-4">
+<h3 className="font-bold text-lg mb-2">2. Configuring Health Endpoints</h3>
+</div>
+<div className="relative bg-gray-900 p-4 overflow-x-auto rounded">
+<button className="absolute right-2 top-2 p-2 text-gray-400 hover:text-gray-100 bg-gray-800 rounded-lg opacity-100 transition-opacity" data-copy-code="true"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /> </svg></button>
+<pre><code id="health-endpoints-config" className="language-yaml text-white"><span className="text-yellow-300">{"management"}</span>{":\n  "}<span className="text-yellow-300">{"endpoint"}</span>{":\n    "}<span className="text-yellow-300">{"health"}</span>{":\n      "}<span className="text-yellow-300">{"probes"}</span>{":\n        "}<span className="text-blue-400">{"enabled"}</span>{": "}<span className="text-purple-300">{"true"}</span>{"\n      "}<span className="text-blue-400">{"show-details"}</span>{": "}<span className="text-purple-300">{"always"}</span>{"\n      "}<span className="text-yellow-300">{"group"}</span>{":\n        "}<span className="text-yellow-300">{"readiness"}</span>{":\n          "}<span className="text-blue-400">{"include"}</span>{": "}<span className="text-orange-300">{"readinessState, db, redis, diskSpace"}</span>{"\n        "}<span className="text-yellow-300">{"liveness"}</span>{":\n          "}<span className="text-blue-400">{"include"}</span>{": "}<span className="text-orange-300">{"livenessState"}</span>{"\n        "}<span className="text-yellow-300">{"startup"}</span>{":\n          "}<span className="text-blue-400">{"include"}</span>{": "}<span className="text-orange-300">{"startupState"}</span>{"\n  "}<span className="text-yellow-300">{"endpoints"}</span>{":\n    "}<span className="text-yellow-300">{"web"}</span>{":\n      "}<span className="text-yellow-300">{"exposure"}</span>{":\n        "}<span className="text-blue-400">{"include"}</span>{": "}<span className="text-orange-300">{"health"}</span></code></pre>
+</div>
+</div>
+<p className="text-gray-700 dark:text-gray-400 mt-3">With this configuration, Spring Boot provides the following endpoints:</p>
+<ul className="space-y-2 text-gray-700 list-disc list-inside dark:text-gray-400 mt-2">
+<li><code>/actuator/health/readiness</code>: Checks if the application and dependent services are ready to handle traffic</li>
+<li><code>/actuator/health/liveness</code>: Verifies the application is responsive</li>
+<li><code>/actuator/health/startup</code>: Confirms application initialization is complete</li>
+</ul>
+</div>
+<div className="mt-6" id="probe-optimization">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Optimizing Probe Timing for Actual Startup Time</h2>
+<p className="text-gray-700 dark:text-gray-400">When your application has an actual startup time of around 20 seconds, it's important to optimize probe settings accordingly. Overly conservative settings unnecessarily extend deployment time, while too aggressive settings may cause errors.</p>
+<div className="mt-8 rounded-lg overflow-hidden">
+<div className="bg-gray-800 text-white p-4">
+<h3 className="font-bold text-lg mb-2">Measuring Actual Startup Time</h3>
+</div>
+<div className="relative bg-gray-900 p-4 overflow-x-auto rounded">
+<button className="absolute right-2 top-2 p-2 text-gray-400 hover:text-gray-100 bg-gray-800 rounded-lg opacity-100 transition-opacity" data-copy-code="true"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /> </svg></button>
+<pre><code id="startup-log" className="language-text text-white">{"Started Application in 19.329 seconds (JVM running for 20.412)"}</code></pre>
+</div>
+</div>
+<p className="text-gray-700 dark:text-gray-400 mt-2">This information serves as the baseline for your probe timing configuration.</p>
+<div className="mt-8 rounded-lg overflow-hidden">
+<div className="bg-gray-800 text-white p-4">
+<h3 className="font-bold text-lg mb-2">Startup Probe Configuration for ~20s Startup Time</h3>
+</div>
+<div className="relative bg-gray-900 p-4 overflow-x-auto rounded">
+<button className="absolute right-2 top-2 p-2 text-gray-400 hover:text-gray-100 bg-gray-800 rounded-lg opacity-100 transition-opacity" data-copy-code="true"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /> </svg></button>
+<pre><code id="startup-probe-config" className="language-yaml text-white"><span className="text-yellow-300">{"startupProbe"}</span>{":\n  "}<span className="text-yellow-300">{"httpGet"}</span>{":\n    "}<span className="text-blue-400">{"path"}</span>{": "}<span className="text-orange-300">{"/actuator/health/startup"}</span>{"\n    "}<span className="text-blue-400">{"port"}</span>{": "}<span className="text-purple-300">{"8080"}</span>{"\n  "}<span className="text-blue-400">{"initialDelaySeconds"}</span>{": "}<span className="text-purple-300">{"5"}</span>{"    "}<span className="text-green-500">{"# Start checking 5 seconds after container starts"}</span>{"\n  "}<span className="text-blue-400">{"periodSeconds"}</span>{": "}<span className="text-purple-300">{"5"}</span>{"          "}<span className="text-green-500">{"# Check every 5 seconds"}</span>{"\n  "}<span className="text-blue-400">{"failureThreshold"}</span>{": "}<span className="text-purple-300">{"6"}</span>{"       "}<span className="text-green-500">{"# Allow up to 6 failures (total 30 seconds)"}</span>{"\n  "}<span className="text-blue-400">{"timeoutSeconds"}</span>{": "}<span className="text-purple-300">{"1"}</span>{"         "}<span className="text-green-500">{"# 1 second timeout for each check"}</span></code></pre>
+</div>
+</div>
+<p className="text-gray-700 dark:text-gray-400 mt-2">This configuration allows up to 35 seconds for startup (5s initial delay + 5s × 6 failures), providing a reasonable buffer over the typical 20-second startup time to accommodate occasional slower starts.</p>
+<div className="mt-8 rounded-lg overflow-hidden">
+<div className="bg-gray-800 text-white p-4">
+<h3 className="font-bold text-lg mb-2">Optimizing Liveness &amp; Readiness Probes</h3>
+</div>
+<div className="relative bg-gray-900 p-4 overflow-x-auto rounded">
+<button className="absolute right-2 top-2 p-2 text-gray-400 hover:text-gray-100 bg-gray-800 rounded-lg opacity-100 transition-opacity" data-copy-code="true"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /> </svg></button>
+<pre><code id="liveness-readiness-config" className="language-yaml text-white"><span className="text-yellow-300">{"livenessProbe"}</span>{":\n  "}<span className="text-yellow-300">{"httpGet"}</span>{":\n    "}<span className="text-blue-400">{"path"}</span>{": "}<span className="text-orange-300">{"/actuator/health/liveness"}</span>{"\n    "}<span className="text-blue-400">{"port"}</span>{": "}<span className="text-purple-300">{"8080"}</span>{"\n  "}<span className="text-blue-400">{"periodSeconds"}</span>{": "}<span className="text-purple-300">{"20"}</span>{"         "}<span className="text-green-500">{"# Check every 20 seconds"}</span>{"\n  "}<span className="text-blue-400">{"failureThreshold"}</span>{": "}<span className="text-purple-300">{"3"}</span>{"       "}<span className="text-green-500">{"# Restart after 3 consecutive failures"}</span>{"\n  "}<span className="text-blue-400">{"timeoutSeconds"}</span>{": "}<span className="text-purple-300">{"3"}</span>{"         "}<span className="text-green-500">{"# 3 second timeout"}</span>{"\n\n"}<span className="text-yellow-300">{"readinessProbe"}</span>{":\n  "}<span className="text-yellow-300">{"httpGet"}</span>{":\n    "}<span className="text-blue-400">{"path"}</span>{": "}<span className="text-orange-300">{"/actuator/health/readiness"}</span>{"\n    "}<span className="text-blue-400">{"port"}</span>{": "}<span className="text-purple-300">{"8080"}</span>{"\n  "}<span className="text-blue-400">{"periodSeconds"}</span>{": "}<span className="text-purple-300">{"10"}</span>{"         "}<span className="text-green-500">{"# Check every 10 seconds"}</span>{"\n  "}<span className="text-blue-400">{"failureThreshold"}</span>{": "}<span className="text-purple-300">{"3"}</span>{"       "}<span className="text-green-500">{"# Remove from service after 3 failures"}</span>{"\n  "}<span className="text-blue-400">{"timeoutSeconds"}</span>{": "}<span className="text-purple-300">{"3"}</span>{"         "}<span className="text-green-500">{"# 3 second timeout"}</span></code></pre>
+</div>
+</div>
+<p className="text-gray-700 dark:text-gray-400 mt-2">Note the absence of <code>initialDelaySeconds</code>. Since these probes only activate after the Startup Probe succeeds, additional delays are unnecessary.</p>
+</div>
+<div className="mt-6" id="common-issues">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Deployment Timing Issues &amp; Solutions</h2>
+<p className="text-gray-700 dark:text-gray-400">Several common issues can affect your deployment timing when using health probes:</p>
+<div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 mt-4">
+<h3 className="font-bold text-lg text-gray-800 dark:text-gray-200">Issue 1: Overly Conservative Probe Settings</h3>
+<p className="text-gray-700 dark:text-gray-400 mt-1"><strong>Problem</strong>: When an application starts in 20 seconds but probe timeout is set to 5 minutes, deployment times are unnecessarily extended.</p>
+<p className="text-gray-700 dark:text-gray-400 mt-1"><strong>Solution</strong>: Set timeouts based on actual startup time plus a reasonable buffer (e.g., 50%). For a 20-second startup time, around 30 seconds is appropriate.</p>
+</div>
+<div className="mt-8 rounded-lg overflow-hidden">
+<div className="bg-gray-800 text-white p-4">
+<h3 className="font-bold text-lg mb-2">Optimized Startup Probe Settings</h3>
+</div>
+<div className="relative bg-gray-900 p-4 overflow-x-auto rounded">
+<button className="absolute right-2 top-2 p-2 text-gray-400 hover:text-gray-100 bg-gray-800 rounded-lg opacity-100 transition-opacity" data-copy-code="true"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /> </svg></button>
+<pre><code id="optimized-probe-settings" className="language-yaml text-white"><span className="text-yellow-300">{"startupProbe"}</span>{":\n  "}<span className="text-green-500">{"# 20s startup time + 10s buffer = 30s total allowance"}</span>{"\n  "}<span className="text-blue-400">{"initialDelaySeconds"}</span>{": "}<span className="text-purple-300">{"5"}</span>{"\n  "}<span className="text-blue-400">{"periodSeconds"}</span>{": "}<span className="text-purple-300">{"5"}</span>{"\n  "}<span className="text-blue-400">{"failureThreshold"}</span>{": "}<span className="text-purple-300">{"5"}</span>{"  "}<span className="text-green-500">{"# 5 × 5s = 25s (plus 5s initial delay for 30s total)"}</span></code></pre>
+</div>
+</div>
+<div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 mt-4">
+<h3 className="font-bold text-lg text-gray-800 dark:text-gray-200">Issue 2: Startup Time Variations Under Load</h3>
+<p className="text-gray-700 dark:text-gray-400 mt-1"><strong>Problem</strong>: Application startup time may vary with system load or resource constraints.</p>
+<p className="text-gray-700 dark:text-gray-400 mt-1"><strong>Solution</strong>:</p>
+<ol className="space-y-1 text-gray-700 list-decimal list-inside dark:text-gray-400 mt-1">
+<li>Test startup times under conditions similar to production</li>
+<li>Monitor and collect statistics on application startup times</li>
+<li>Set probe timeouts based on 95th percentile startup time</li>
+</ol>
+</div>
+<div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 mt-4">
+<h3 className="font-bold text-lg text-gray-800 dark:text-gray-200">Issue 3: Dependency Initialization Delays</h3>
+<p className="text-gray-700 dark:text-gray-400 mt-1"><strong>Problem</strong>: External dependencies like databases and caches can affect application startup time.</p>
+<p className="text-gray-700 dark:text-gray-400 mt-1"><strong>Solution</strong>:</p>
+<ol className="space-y-1 text-gray-700 list-decimal list-inside dark:text-gray-400 mt-1">
+<li>Check external dependency states in Readiness Probes</li>
+<li>Parallelize application startup and dependency initialization where possible</li>
+<li>Use asynchronous initialization patterns to reduce startup time</li>
+</ol>
+</div>
+<div className="mt-8 rounded-lg overflow-hidden">
+<div className="bg-gray-800 text-white p-4">
+<h3 className="font-bold text-lg mb-2">Hikari Connection Pool Configuration</h3>
+</div>
+<div className="relative bg-gray-900 p-4 overflow-x-auto rounded">
+<button className="absolute right-2 top-2 p-2 text-gray-400 hover:text-gray-100 bg-gray-800 rounded-lg opacity-100 transition-opacity" data-copy-code="true"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /> </svg></button>
+<pre><code id="hikari-config" className="language-yaml text-white"><span className="text-green-500">{"# application.yml"}</span>{"\n"}<span className="text-yellow-300">{"spring"}</span>{":\n  "}<span className="text-yellow-300">{"datasource"}</span>{":\n    "}<span className="text-yellow-300">{"hikari"}</span>{":\n      "}<span className="text-blue-400">{"initialization-fail-timeout"}</span>{": "}<span className="text-purple-300">{"0"}</span>{"  "}<span className="text-green-500">{"# Fail fast on connection failures to reduce startup time"}</span></code></pre>
+</div>
+</div>
+</div>
+<div className="mt-6" id="example-deployment">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Optimized Deployment Example</h2>
+<p className="text-gray-700 dark:text-gray-400">Here's a complete Kubernetes deployment manifest optimized for a Spring Boot application with approximately 20 seconds startup time:</p>
+<div className="mt-8 rounded-lg overflow-hidden">
+<div className="bg-gray-800 text-white p-4">
+<h3 className="font-bold text-lg mb-2">deployment.yaml</h3>
+</div>
+<div className="relative bg-gray-900 p-4 overflow-x-auto rounded">
+<button className="absolute right-2 top-2 p-2 text-gray-400 hover:text-gray-100 bg-gray-800 rounded-lg opacity-100 transition-opacity" data-copy-code="true"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /> </svg></button>
+<pre><code id="k8s-deployment" className="language-yaml text-white"><span className="text-blue-400">{"apiVersion"}</span>{": "}<span className="text-orange-300">{"apps/v1"}</span>{"\n"}<span className="text-blue-400">{"kind"}</span>{": "}<span className="text-orange-300">{"Deployment"}</span>{"\n"}<span className="text-blue-400">{"metadata"}</span>{":\n  "}<span className="text-blue-400">{"name"}</span>{": "}<span className="text-orange-300">{"spring-boot-service"}</span>{"\n  "}<span className="text-blue-400">{"namespace"}</span>{": "}<span className="text-orange-300">{"production"}</span>{"\n"}<span className="text-blue-400">{"spec"}</span>{":\n  "}<span className="text-blue-400">{"replicas"}</span>{": "}<span className="text-purple-300">{"3"}</span>{"\n  "}<span className="text-blue-400">{"selector"}</span>{":\n    "}<span className="text-blue-400">{"matchLabels"}</span>{":\n      "}<span className="text-blue-400">{"app"}</span>{": "}<span className="text-orange-300">{"spring-boot-service"}</span>{"\n  "}<span className="text-blue-400">{"strategy"}</span>{":\n    "}<span className="text-blue-400">{"type"}</span>{": "}<span className="text-orange-300">{"RollingUpdate"}</span>{"\n    "}<span className="text-blue-400">{"rollingUpdate"}</span>{":\n      "}<span className="text-blue-400">{"maxSurge"}</span>{": "}<span className="text-purple-300">{"1"}</span>{"\n      "}<span className="text-blue-400">{"maxUnavailable"}</span>{": "}<span className="text-purple-300">{"0"}</span>{"  "}<span className="text-green-500">{"# Set to 0 for zero-downtime deployments"}</span>{"\n  "}<span className="text-blue-400">{"template"}</span>{":\n    "}<span className="text-blue-400">{"metadata"}</span>{":\n      "}<span className="text-blue-400">{"labels"}</span>{":\n        "}<span className="text-blue-400">{"app"}</span>{": "}<span className="text-orange-300">{"spring-boot-service"}</span>{"\n    "}<span className="text-blue-400">{"spec"}</span>{":\n      "}<span className="text-blue-400">{"containers"}</span>{":\n      - "}<span className="text-blue-400">{"name"}</span>{": "}<span className="text-orange-300">{"spring-boot-service"}</span>{"\n        "}<span className="text-blue-400">{"image"}</span>{": "}<span className="text-orange-300">{"${ECR_REPO}/spring-boot-service:${IMAGE_TAG}"}</span>{"\n        "}<span className="text-blue-400">{"ports"}</span>{":\n        - "}<span className="text-blue-400">{"containerPort"}</span>{": "}<span className="text-purple-300">{"8080"}</span>{"\n        "}<span className="text-blue-400">{"resources"}</span>{":\n          "}<span className="text-blue-400">{"requests"}</span>{":\n            "}<span className="text-blue-400">{"cpu"}</span>{": "}<span className="text-orange-300">{"\"500m\""}</span>{"\n            "}<span className="text-blue-400">{"memory"}</span>{": "}<span className="text-orange-300">{"\"512Mi\""}</span>{"\n          "}<span className="text-blue-400">{"limits"}</span>{":\n            "}<span className="text-blue-400">{"cpu"}</span>{": "}<span className="text-orange-300">{"\"1000m\""}</span>{"\n            "}<span className="text-blue-400">{"memory"}</span>{": "}<span className="text-orange-300">{"\"1Gi\""}</span>{"\n        "}<span className="text-blue-400">{"env"}</span>{":\n        - "}<span className="text-blue-400">{"name"}</span>{": "}<span className="text-orange-300">{"SPRING_PROFILES_ACTIVE"}</span>{"\n          "}<span className="text-blue-400">{"value"}</span>{": "}<span className="text-orange-300">{"\"production\""}</span>{"\n        "}<span className="text-green-500">{"# Startup Probe - optimized for ~20s startup time"}</span>{"\n        "}<span className="text-blue-400">{"startupProbe"}</span>{":\n          "}<span className="text-blue-400">{"httpGet"}</span>{":\n            "}<span className="text-blue-400">{"path"}</span>{": "}<span className="text-orange-300">{"/actuator/health/startup"}</span>{"\n            "}<span className="text-blue-400">{"port"}</span>{": "}<span className="text-purple-300">{"8080"}</span>{"\n          "}<span className="text-blue-400">{"initialDelaySeconds"}</span>{": "}<span className="text-purple-300">{"5"}</span>{"    "}<span className="text-green-500">{"# Wait 5s after container starts"}</span>{"\n          "}<span className="text-blue-400">{"periodSeconds"}</span>{": "}<span className="text-purple-300">{"5"}</span>{"          "}<span className="text-green-500">{"# Check every 5s"}</span>{"\n          "}<span className="text-blue-400">{"failureThreshold"}</span>{": "}<span className="text-purple-300">{"6"}</span>{"       "}<span className="text-green-500">{"# Allow up to 6 failures (total 30s)"}</span>{"\n          "}<span className="text-blue-400">{"timeoutSeconds"}</span>{": "}<span className="text-purple-300">{"1"}</span>{"\n\n        "}<span className="text-green-500">{"# Liveness Probe - checks application responsiveness"}</span>{"\n        "}<span className="text-blue-400">{"livenessProbe"}</span>{":\n          "}<span className="text-blue-400">{"httpGet"}</span>{":\n            "}<span className="text-blue-400">{"path"}</span>{": "}<span className="text-orange-300">{"/actuator/health/liveness"}</span>{"\n            "}<span className="text-blue-400">{"port"}</span>{": "}<span className="text-purple-300">{"8080"}</span>{"\n          "}<span className="text-blue-400">{"periodSeconds"}</span>{": "}<span className="text-purple-300">{"20"}</span>{"\n          "}<span className="text-blue-400">{"failureThreshold"}</span>{": "}<span className="text-purple-300">{"3"}</span>{"\n          "}<span className="text-blue-400">{"timeoutSeconds"}</span>{": "}<span className="text-purple-300">{"3"}</span>{"\n\n        "}<span className="text-green-500">{"# Readiness Probe - checks traffic readiness"}</span>{"\n        "}<span className="text-blue-400">{"readinessProbe"}</span>{":\n          "}<span className="text-blue-400">{"httpGet"}</span>{":\n            "}<span className="text-blue-400">{"path"}</span>{": "}<span className="text-orange-300">{"/actuator/health/readiness"}</span>{"\n            "}<span className="text-blue-400">{"port"}</span>{": "}<span className="text-purple-300">{"8080"}</span>{"\n          "}<span className="text-blue-400">{"periodSeconds"}</span>{": "}<span className="text-purple-300">{"10"}</span>{"\n          "}<span className="text-blue-400">{"failureThreshold"}</span>{": "}<span className="text-purple-300">{"3"}</span>{"\n          "}<span className="text-blue-400">{"timeoutSeconds"}</span>{": "}<span className="text-purple-300">{"3"}</span>{"\n\n        "}<span className="text-green-500">{"# Graceful shutdown handling"}</span>{"\n        "}<span className="text-blue-400">{"lifecycle"}</span>{":\n          "}<span className="text-blue-400">{"preStop"}</span>{":\n            "}<span className="text-blue-400">{"exec"}</span>{":\n              "}<span className="text-blue-400">{"command"}</span>{": ["}<span className="text-orange-300">{"\"/bin/sh\""}</span>{", "}<span className="text-orange-300">{"\"-c\""}</span>{", "}<span className="text-orange-300">{"\"sleep 5\""}</span>{"]  "}<span className="text-green-500">{"# Time for request draining"}</span>{"\n\n      "}<span className="text-blue-400">{"terminationGracePeriodSeconds"}</span>{": "}<span className="text-purple-300">{"30"}</span>{"\n"}<span className="text-green-500">{"---"}</span>{"\n"}<span className="text-blue-400">{"apiVersion"}</span>{": "}<span className="text-orange-300">{"v1"}</span>{"\n"}<span className="text-blue-400">{"kind"}</span>{": "}<span className="text-orange-300">{"Service"}</span>{"\n"}<span className="text-blue-400">{"metadata"}</span>{":\n  "}<span className="text-blue-400">{"name"}</span>{": "}<span className="text-orange-300">{"spring-boot-service"}</span>{"\n  "}<span className="text-blue-400">{"namespace"}</span>{": "}<span className="text-orange-300">{"production"}</span>{"\n"}<span className="text-blue-400">{"spec"}</span>{":\n  "}<span className="text-blue-400">{"selector"}</span>{":\n    "}<span className="text-blue-400">{"app"}</span>{": "}<span className="text-orange-300">{"spring-boot-service"}</span>{"\n  "}<span className="text-blue-400">{"ports"}</span>{":\n  - "}<span className="text-blue-400">{"port"}</span>{": "}<span className="text-purple-300">{"80"}</span>{"\n    "}<span className="text-blue-400">{"targetPort"}</span>{": "}<span className="text-purple-300">{"8080"}</span>{"\n  "}<span className="text-blue-400">{"type"}</span>{": "}<span className="text-orange-300">{"ClusterIP"}</span></code></pre>
+</div>
+</div>
+</div>
+<div className="mt-6" id="monitoring">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Monitoring &amp; Tuning Deployment Times</h2>
+<p className="text-gray-700 dark:text-gray-400">After optimizing probe settings, it's important to monitor and continuously tune deployment times:</p>
+<div className="mt-8 rounded-lg overflow-hidden">
+<div className="bg-gray-800 text-white p-4">
+<h3 className="font-bold text-lg mb-2">1. Measuring Deployment Time</h3>
+</div>
+<div className="relative bg-gray-900 p-4 overflow-x-auto rounded">
+<button className="absolute right-2 top-2 p-2 text-gray-400 hover:text-gray-100 bg-gray-800 rounded-lg opacity-100 transition-opacity" data-copy-code="true"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /> </svg></button>
+<pre><code id="deployment-time-script" className="language-bash text-white"><span className="text-green-500">{"# Start deployment"}</span>{"\n"}<span className="text-yellow-300">{"DEPLOY_START"}</span>{"=$(date +%s)\nkubectl apply -f deployment.yaml\n\n"}<span className="text-green-500">{"# Wait for deployment completion"}</span>{"\nkubectl rollout status deployment/spring-boot-service -n production\n\n"}<span className="text-green-500">{"# Deployment complete"}</span>{"\n"}<span className="text-yellow-300">{"DEPLOY_END"}</span>{"=$(date +%s)\necho "}<span className="text-orange-300">{"\"Deployment took $((DEPLOY_END-DEPLOY_START)) seconds\""}</span></code></pre>
+</div>
+</div>
+<div className="mt-8 rounded-lg overflow-hidden">
+<div className="bg-gray-800 text-white p-4">
+<h3 className="font-bold text-lg mb-2">2. Monitoring Probe Failures</h3>
+</div>
+<div className="relative bg-gray-900 p-4 overflow-x-auto rounded">
+<button className="absolute right-2 top-2 p-2 text-gray-400 hover:text-gray-100 bg-gray-800 rounded-lg opacity-100 transition-opacity" data-copy-code="true"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /> </svg></button>
+<pre><code id="monitor-failures" className="language-bash text-white"><span className="text-green-500">{"# Check for container restarts and probe failures"}</span>{"\nkubectl get events -n production | grep -E "}<span className="text-orange-300">{"'Unhealthy|Pulled|Started'"}</span></code></pre>
+</div>
+</div>
+<div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 mt-4">
+<h3 className="font-bold text-lg text-gray-800 dark:text-gray-200">3. Incrementally Adjusting Probe Settings</h3>
+<p className="text-gray-700 dark:text-gray-400 mt-1">Gradually adjust probe settings based on your measurements. Finding the right balance between deployment speed and stability is key.</p>
+<ul className="space-y-2 text-gray-700 list-disc list-inside dark:text-gray-400 mt-2">
+<li>If deployments are consistently successful and fast, you might reduce timeouts slightly</li>
+<li>If occasional failures occur, increase timeouts incrementally</li>
+<li>Document the correlation between startup times and probe settings for future reference</li>
+</ul>
+</div>
+</div>
+<div className="mt-6">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Conclusion</h2>
+<p className="text-gray-700 dark:text-gray-400">Optimizing probe timing for Spring Boot applications on EKS is crucial for balancing deployment speed and service stability. By accurately measuring your application's actual startup time (around 20 seconds in our example) and configuring probes accordingly, you can minimize unnecessary deployment delays while maintaining reliable service operations.</p>
+<p className="text-gray-700 dark:text-gray-400 mt-3">The basic Spring Boot Actuator health endpoints integrate seamlessly with Kubernetes probes, and with proper timing settings, you can build an efficient deployment pipeline.</p>
+<p className="text-gray-700 dark:text-gray-400 mt-3">Key takeaways:</p>
+<ul className="max-w-md space-y-2 text-gray-700 list-disc list-inside dark:text-gray-400 mt-3">
+<li className="whitespace-nowrap mobile-wrap">Configure probe settings based on actual startup time plus a small buffer</li>
+<li className="whitespace-nowrap mobile-wrap">Use Startup Probes to protect application initialization</li>
+<li className="whitespace-nowrap mobile-wrap">Continuously monitor and optimize deployment times and probe settings</li>
+<li className="whitespace-nowrap mobile-wrap">Find the right balance between speed and stability for your specific application</li>
+</ul>
+</div>
+</div>

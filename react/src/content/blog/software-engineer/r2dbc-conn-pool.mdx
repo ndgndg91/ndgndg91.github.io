@@ -1,0 +1,200 @@
+---
+id: "r2dbc-conn-pool"
+title: "Understanding R2DBC Connection Pool"
+description: "R2DBC connection pooling implements a fundamentally different approach compared to traditional JDBC connection pools like HikariCP, especially in how it handles idle connections and pool initialization."
+category: "software-engineer"
+date: "2025-04-21"
+updatedDate: "2025-04-21"
+image: "r2dbc-conn-pool.webp"
+keywords: "R2DBC, Database, Performance, Spring, Reactive, Connection"
+tags:
+  - "R2DBC"
+  - "Database"
+  - "Performance"
+  - "Spring"
+  - "Reactive"
+  - "Connection"
+---
+
+<nav className="mb-4" aria-label="Breadcrumb">
+<ol className="flex items-center space-x-2 text-sm text-gray-500">
+<li><a href="/" className="hover:text-gray-700">Home</a></li>
+<li className="flex items-center"><svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /> </svg> <a href="/blog/software-engineer/list" className="ml-2 hover:text-gray-700">Software Engineer</a></li>
+<li className="flex items-center"><svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /> </svg> <span className="ml-2 text-gray-400">R2DBC Connection Pool</span></li>
+</ol>
+</nav>
+
+<header className="mb-8">
+<p className="flex items-center gap-2 font-mono text-xs/6 font-medium tracking-widest text-gray-600 uppercase dark:text-gray-400" data-section="true">Developer Playground</p>
+<h1 data-title="true" className="mt-2 text-3xl font-medium tracking-tight text-gray-950 dark:text-white">Understanding R2DBC Connection Pool</h1>
+<div className="text-sm text-gray-500 mt-2">Updated: April 21, 2025</div>
+</header>
+
+<div className="mt-6 prose dark:prose-invert">
+<div className="mt-6">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">R2DBC vs HikariCP Connection Management</h2>
+<p className="text-gray-700 dark:text-gray-400">R2DBC connection pooling implements a similar approach to traditional JDBC connection pools like HikariCP, with some notable differences in connection handling philosophy.</p>
+<ul className="max-w-md space-y-1 text-gray-700 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap">R2DBC <strong>does support</strong> minimum idle connections (min idle)</li>
+<li className="whitespace-nowrap mobile-wrap">R2DBC follows a reactive programming model while maintaining connection availability</li>
+<li className="whitespace-nowrap mobile-wrap">Connections are maintained according to the configured minimum idle setting</li>
+<li className="whitespace-nowrap mobile-wrap">This design balances reactive programming principles with practical performance needs</li>
+</ul>
+<h3 className="inline-block mb-2 text-xl tracking-tight text-gray-900 dark:text-white mt-4">Connection Strategy Comparison:</h3>
+<ul className="max-w-md space-y-1 text-gray-700 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap">HikariCP: Maintains minimum connections (minimumIdle)</li>
+<li className="whitespace-nowrap mobile-wrap">R2DBC: Also maintains minimum connections through minIdle configuration</li>
+</ul>
+</div>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460">
+<rect width="900" height="460" fill="#f8f9fa" rx="10" ry="10" />
+<text x="450" y="40" fontFamily="Arial" fontSize="24" textAnchor="middle" fontWeight="bold">R2DBC vs HikariCP Connection Pool</text>
+{/* R2DBC Box */}
+<rect x="50" y="80" width="380" height="280" fill="#e6f7ff" stroke="#1890ff" strokeWidth="3" rx="10" ry="10" />
+<text x="240" y="110" fontFamily="Arial" fontSize="18" textAnchor="middle" fontWeight="bold">R2DBC Connection Pool</text>
+{/* HikariCP Box */}
+<rect x="470" y="80" width="380" height="280" fill="#fff2e8" stroke="#fa8c16" strokeWidth="2" rx="8" ry="8" />
+<text x="660" y="110" fontFamily="Arial" fontSize="18" textAnchor="middle" fontWeight="bold">HikariCP Connection Pool</text>
+{/* R2DBC Features */}
+<rect x="70" y="130" width="340" height="40" fill="#91d5ff" stroke="#1890ff" strokeWidth="2" rx="5" ry="5" />
+<text x="240" y="155" fontFamily="Arial" fontSize="16" textAnchor="middle">initialSize (initial connections)</text>
+<rect x="70" y="180" width="340" height="40" fill="#91d5ff" stroke="#1890ff" strokeWidth="2" rx="5" ry="5" />
+<text x="240" y="205" fontFamily="Arial" fontSize="16" textAnchor="middle">maxSize (maximum connections)</text>
+<rect x="70" y="230" width="340" height="40" fill="#91d5ff" stroke="#1890ff" strokeWidth="2" rx="5" ry="5" />
+<text x="240" y="255" fontFamily="Arial" fontSize="16" textAnchor="middle">minIdle (minimum idle connections)</text>
+<rect x="70" y="280" width="340" height="40" fill="#91d5ff" stroke="#1890ff" strokeWidth="2" rx="5" ry="5" />
+<text x="240" y="305" fontFamily="Arial" fontSize="16" textAnchor="middle">Reactive connection management</text>
+{/* HikariCP Features */}
+<rect x="490" y="130" width="340" height="40" fill="#ffd591" stroke="#fa8c16" strokeWidth="2" rx="5" ry="5" />
+<text x="660" y="155" fontFamily="Arial" fontSize="16" textAnchor="middle">maximumPoolSize</text>
+<rect x="490" y="180" width="340" height="40" fill="#ffd591" stroke="#fa8c16" strokeWidth="2" rx="5" ry="5" />
+<text x="660" y="205" fontFamily="Arial" fontSize="16" textAnchor="middle">minimumIdle</text>
+<rect x="490" y="230" width="340" height="40" fill="#ffd591" stroke="#fa8c16" strokeWidth="2" rx="5" ry="5" />
+<text x="660" y="255" fontFamily="Arial" fontSize="16" textAnchor="middle">idleTimeout</text>
+<rect x="490" y="280" width="340" height="40" fill="#ffd591" stroke="#fa8c16" strokeWidth="2" rx="5" ry="5" />
+<text x="660" y="305" fontFamily="Arial" fontSize="16" textAnchor="middle">Traditional JDBC approach</text>
+{/* Bottom text */}
+<text x="240" y="380" fontFamily="Arial" fontSize="16" textAnchor="middle" fontWeight="bold">Reactive philosophy with min idle</text>
+<text x="660" y="380" fontFamily="Arial" fontSize="16" textAnchor="middle" fontWeight="bold">Traditional JDBC approach</text>
+{/* Connection strategy note */}
+<text x="450" y="420" fontFamily="Arial" fontSize="16" textAnchor="middle" fontStyle="italic">Both R2DBC and HikariCP support maintaining minimum idle connections</text>
+</svg>
+<div className="mt-6">
+<h2 className="mb-2 text-3xl sm:text-2xl tracking-tight text-gray-900 dark:text-white break-words">io.r2dbc.pool.ConnectionPool Configuration</h2>
+<p className="text-gray-800 dark:text-gray-400">The <code className="inline-code">ConnectionPool</code> in R2DBC provides several configuration options for managing the lifecycle of database connections, including support for minimum idle connections.</p>
+<h3 className="inline-block mb-2 text-xl tracking-tight text-gray-900 dark:text-white mt-4">Key configuration parameters:</h3>
+<ul className="max-w-md space-y-1 text-gray-800 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap"><strong>initialSize = 10:</strong> Creates 10 connections when the pool is initialized</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>maxSize = 10:</strong> Maximum number of connections in the pool is 10</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>minIdle:</strong> Sets the minimum number of idle connections to maintain in the pool</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>maxIdleTime = Duration.ofMinutes(30):</strong> Connections may be removed after 30 minutes of inactivity</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>maxLifeTime = null:</strong> No maximum lifetime set for connections (unlimited)</li>
+</ul>
+<h3 className="inline-block mb-2 text-xl tracking-tight text-gray-900 dark:text-white mt-4">Implementation example:</h3>
+<div className="bg-gray-800 rounded-md p-4 overflow-x-auto text-white">
+<pre className="whitespace-pre-wrap"><code><span className="text-purple-400">{"ConnectionPoolConfiguration"}</span>{" "}<span className="text-blue-300">{"configuration"}</span>{" = "}<span className="text-purple-400">{"ConnectionPoolConfiguration"}</span>{"."}<span className="text-yellow-400">{"builder"}</span>{"(connectionFactory)\n    ."}<span className="text-yellow-400">{"initialSize"}</span>{"("}<span className="text-pink-400">{"10"}</span>{")\n."}<span className="text-yellow-400">{"maxSize"}</span>{"("}<span className="text-pink-400">{"10"}</span>{")\n."}<span className="text-yellow-400">{"minIdle"}</span>{"("}<span className="text-pink-400">{"5"}</span>{")\n."}<span className="text-yellow-400">{"maxIdleTime"}</span>{"("}<span className="text-purple-400">{"Duration"}</span>{"."}<span className="text-yellow-400">{"ofMinutes"}</span>{"("}<span className="text-pink-400">{"30"}</span>{"))\n."}<span className="text-yellow-400">{"build"}</span>{"();\n\n    "}<span className="text-purple-400">{"ConnectionPool"}</span>{" "}<span className="text-blue-300">{"pool"}</span>{" = "}<span className="text-purple-400">{"new"}</span>{" "}<span className="text-yellow-400">{"ConnectionPool"}</span>{"(configuration);"}</code></pre>
+</div>
+<h3 className="inline-block mb-2 text-xl tracking-tight text-gray-900 dark:text-white mt-4">Implementation details:</h3>
+<div className="bg-gray-800 rounded-md p-4 overflow-x-auto text-white">
+<pre className="whitespace-pre-wrap"><code><span className="text-gray-400">{"// R2DBC implementation code showing minIdle support"}</span>{"\n"}<span className="text-purple-400">{"int"}</span>{" "}<span className="text-blue-300">{"cpuCount"}</span>{" = "}<span className="text-purple-400">{"Runtime"}</span>{"."}<span className="text-yellow-400">{"getRuntime"}</span>{"()."}<span className="text-yellow-400">{"availableProcessors"}</span>{"();\n    "}<span className="text-purple-400">{"PoolBuilder"}</span>{"<"}<span className="text-blue-300">{"Connection"}</span>{", "}<span className="text-blue-300">{"PoolConfig"}</span>{"<"}<span className="text-blue-300">{"Connection"}</span>{">> "}<span className="text-blue-300">{"builder"}</span>{" = "}<span className="text-purple-400">{"PoolBuilder"}</span>{"."}<span className="text-yellow-400">{"from"}</span>{"(allocator)\n    ."}<span className="text-yellow-400">{"clock"}</span>{"(configuration."}<span className="text-yellow-400">{"getClock"}</span>{"())\n."}<span className="text-yellow-400">{"metricsRecorder"}</span>{"(metricsRecorder)\n    ."}<span className="text-yellow-400">{"evictionPredicate"}</span>{"(evictionPredicate)\n    ."}<span className="text-yellow-400">{"destroyHandler"}</span>{"("}<span className="text-purple-400">{"Connection"}</span>{"::close)\n."}<span className="text-yellow-400">{"sizeBetween"}</span>{"("}<span className="text-purple-400">{"Math"}</span>{"."}<span className="text-yellow-400">{"min"}</span>{"(configuration."}<span className="text-yellow-400">{"getMinIdle"}</span>{"(), cpuCount), cpuCount)\n."}<span className="text-yellow-400">{"idleResourceReuseMruOrder"}</span>{"();\n\n    "}<span className="text-purple-400">{"if"}</span>{" (maxSize != -"}<span className="text-pink-400">{"1"}</span>{" && initialSize <= "}<span className="text-pink-400">{"0"}</span>{") {\nbuilder."}<span className="text-yellow-400">{"sizeBetween"}</span>{"("}<span className="text-purple-400">{"Math"}</span>{"."}<span className="text-yellow-400">{"max"}</span>{"(configuration."}<span className="text-yellow-400">{"getMinIdle"}</span>{"(), initialSize), maxSize);\n} "}<span className="text-purple-400">{"else"}</span>{" {\nbuilder."}<span className="text-yellow-400">{"sizeBetween"}</span>{"("}<span className="text-purple-400">{"Math"}</span>{"."}<span className="text-yellow-400">{"max"}</span>{"(configuration."}<span className="text-yellow-400">{"getMinIdle"}</span>{"(), initialSize),\nmaxSize == -"}<span className="text-pink-400">{"1"}</span>{" ? "}<span className="text-purple-400">{"Integer"}</span>{"."}<span className="text-blue-300">{"MAX_VALUE"}</span>{" : maxSize);\n}"}</code></pre>
+</div>
+</div>
+<div className="mt-6">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Connection Eviction Behavior</h2>
+<p className="text-gray-700 dark:text-gray-400">Understanding how R2DBC manages connection eviction is important for optimizing pool performance.</p>
+<h3 className="inline-block mb-2 text-xl tracking-tight text-gray-900 dark:text-white mt-4">Key eviction behaviors:</h3>
+<ul className="max-w-md space-y-1 text-gray-700 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap">maxIdleTime and maxLifeTime operate independently</li>
+<li className="whitespace-nowrap mobile-wrap">When maxLifeTime is reached, the connection is terminated regardless of maxIdleTime</li>
+<li className="whitespace-nowrap mobile-wrap">With maxIdleTime set to 30 minutes, idle connections exceeding this time are removed</li>
+<li className="whitespace-nowrap mobile-wrap">If either condition (idle time or lifetime) is met, the connection will be evicted</li>
+<li className="whitespace-nowrap mobile-wrap">Eviction will not reduce the pool below the configured minIdle value</li>
+</ul>
+<div className="bg-gray-800 rounded-md p-4 overflow-x-auto text-white mt-4">
+<pre className="whitespace-pre-wrap"><code><span className="text-gray-400">{"// Create eviction predicate that checks maxIdleTime and maxLifeTime."}</span>{"\n"}<span className="text-gray-400">{"// This is because \"PoolBuilder#evictionIdle()\" and \"PoolBuilder#evictionPredicate()\" cannot be used together in"}</span>{"\n"}<span className="text-gray-400">{"// current implementation. (<https://github.com/reactor/reactor-pool/issues/33>)"}</span>{"\n"}<span className="text-gray-400">{"// To workaround the issue, here defines an evictionPredicate that performs both maxIdleTime and maxLifeTime check."}</span>{"\n"}<span className="text-purple-400">{"BiPredicate"}</span>{"<"}<span className="text-blue-300">{"Connection"}</span>{", "}<span className="text-blue-300">{"PooledRefMetadata"}</span>{"> "}<span className="text-blue-300">{"evictionPredicate"}</span>{" = ("}<span className="text-yellow-400">{"connection"}</span>{", "}<span className="text-yellow-400">{"metadata"}</span>{") -> {\n    "}<span className="text-purple-400">{"if"}</span>{" ("}<span className="text-blue-300">{"maxIdleTime"}</span>{".isZero() || "}<span className="text-blue-300">{"maxLifeTime"}</span>{".isZero()) {\n        "}<span className="text-gray-400">{"// evict immediately"}</span>{"\n    "}<span className="text-purple-400">{"return"}</span>{" "}<span className="text-cyan-400">{"true"}</span>{";\n}\n"}<span className="text-purple-400">{"boolean"}</span>{" "}<span className="text-blue-300">{"isIdleTimeExceeded"}</span>{" = !"}<span className="text-blue-300">{"maxIdleTime"}</span>{".isNegative() && "}<span className="text-yellow-400">{"metadata"}</span>{".idleTime() >= "}<span className="text-blue-300">{"maxIdleTime"}</span>{".toMillis();\n    "}<span className="text-purple-400">{"boolean"}</span>{" "}<span className="text-blue-300">{"isLifeTimeExceeded"}</span>{" = !"}<span className="text-blue-300">{"maxLifeTime"}</span>{".isNegative() && "}<span className="text-yellow-400">{"metadata"}</span>{".lifeTime() >= "}<span className="text-blue-300">{"maxLifeTime"}</span>{".toMillis();\n    "}<span className="text-purple-400">{"return"}</span>{" "}<span className="text-blue-300">{"isIdleTimeExceeded"}</span>{" || "}<span className="text-blue-300">{"isLifeTimeExceeded"}</span>{";\n};"}</code></pre>
+</div>
+<p className="text-gray-700 dark:text-gray-400 mt-4">This code demonstrates how R2DBC implements the eviction predicate that determines when connections should be removed from the pool. The eviction occurs if either the idle time or lifetime thresholds are exceeded, while maintaining the minimum idle connections specified.</p>
+</div>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 450">
+{/* Background */}
+<rect width="800" height="450" fill="#f8f9fa" rx="10" ry="10" />
+{/* Title */}
+<text x="400" y="40" fontFamily="Arial" fontSize="24" textAnchor="middle" fontWeight="bold">R2DBC Connection Lifecycle</text>
+{/* Connection Pool */}
+<rect x="50" y="80" width="700" height="150" fill="#e6f7ff" stroke="#1890ff" strokeWidth="2" rx="10" ry="10" />
+<text x="400" y="110" fontFamily="Arial" fontSize="18" textAnchor="middle" fontWeight="bold">Connection Pool (maxSize = 10, minIdle = 5)</text>
+{/* Active connections */}
+<rect x="70" y="130" width="180" height="80" fill="#91d5ff" stroke="#1890ff" strokeWidth="1" rx="5" ry="5" />
+<text x="160" y="170" fontFamily="Arial" fontSize="14" textAnchor="middle">Active Connections</text>
+{/* Idle connections */}
+<rect x="290" y="130" width="180" height="80" fill="#d9f7be" stroke="#52c41a" strokeWidth="1" rx="5" ry="5" />
+<text x="380" y="170" fontFamily="Arial" fontSize="14" textAnchor="middle">Idle Connections</text>
+<text x="380" y="190" fontFamily="Arial" fontSize="12" textAnchor="middle">(Maintained by minIdle)</text>
+{/* Potential connections */}
+<rect x="510" y="130" width="180" height="80" fill="#f5f5f5" stroke="#d9d9d9" strokeWidth="1" rx="5" ry="5" />
+<text x="600" y="170" fontFamily="Arial" fontSize="14" textAnchor="middle">Potential Connections</text>
+<text x="600" y="190" fontFamily="Arial" fontSize="12" textAnchor="middle">(Created on demand)</text>
+{/* Arrows and events */}
+<path d="M380,250 L380,300" stroke="#52c41a" strokeWidth="2" fill="none" markerEnd="url(#arrow)" />
+<text x="410" y="270" fontFamily="Arial" fontSize="12" textAnchor="start">maxIdleTime exceeded</text>
+<text x="410" y="285" fontFamily="Arial" fontSize="12" textAnchor="start">(if above minIdle)</text>
+<path d="M160,250 L160,300" stroke="#1890ff" strokeWidth="2" fill="none" markerEnd="url(#arrow)" />
+<text x="190" y="270" fontFamily="Arial" fontSize="12" textAnchor="start">maxLifeTime exceeded</text>
+<path d="M600,250 L600,300" stroke="#d9d9d9" strokeWidth="2" fill="none" markerEnd="url(#arrow)" />
+<text x="630" y="270" fontFamily="Arial" fontSize="12" textAnchor="start">Created when needed</text>
+{/* Eviction box */}
+<rect x="80" y="300" width="650" height="50" fill="#ffc9c9" stroke="#cf1322" strokeWidth="1" rx="5" ry="5" />
+<text x="450" y="330" fontFamily="Arial" fontSize="14" textAnchor="middle">Connection Eviction (when idle time or lifetime exceeded, respecting minIdle)</text>
+{/* Connection Request */}
+<path d="M700,150 L750,150" stroke="#d9d9d9" strokeWidth="2" fill="none" markerEnd="url(#arrow)" />
+<text x="780" y="130" fontFamily="Arial" fontSize="12" textAnchor="middle">New</text>
+<text x="780" y="145" fontFamily="Arial" fontSize="12" textAnchor="middle">Connection</text>
+<text x="780" y="160" fontFamily="Arial" fontSize="12" textAnchor="middle">Request</text>
+{/* Note about min idle */}
+<text x="400" y="400" fontFamily="Arial" fontSize="16" textAnchor="middle" fontWeight="bold">Minimum idle connections maintained</text>
+<text x="400" y="425" fontFamily="Arial" fontSize="14" textAnchor="middle">R2DBC maintains minimum idle connections while following reactive principles</text>
+{/* Arrow Marker */}
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#595959" /></marker></defs>
+</svg>
+<div className="mt-6">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Reactive Approach and Pool Sizing</h2>
+<p className="text-gray-700 dark:text-gray-400">R2DBC's connection pool design balances reactive programming principles with practical connection management, providing both efficiency and availability.</p>
+<h3 className="inline-block mb-2 text-xl tracking-tight text-gray-900 dark:text-white mt-4">Connection Acquisition Strategy:</h3>
+<ul className="max-w-md space-y-1 text-gray-700 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap">initialSize creates connections at startup</li>
+<li className="whitespace-nowrap mobile-wrap">minIdle ensures a minimum number of connections are maintained</li>
+<li className="whitespace-nowrap mobile-wrap">New connections are established as needed up to maxSize</li>
+<li className="whitespace-nowrap mobile-wrap">This approach provides both resource efficiency and connection availability guarantees</li>
+</ul>
+<h3 className="inline-block mb-2 text-xl tracking-tight text-gray-900 dark:text-white mt-4">Recommendations for Configuration:</h3>
+<ul className="max-w-md space-y-1 text-gray-700 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap">Set initialSize based on expected baseline connection needs</li>
+<li className="whitespace-nowrap mobile-wrap">Configure minIdle to ensure a minimum level of connection availability</li>
+<li className="whitespace-nowrap mobile-wrap">Set maxSize based on peak connection requirements</li>
+<li className="whitespace-nowrap mobile-wrap">Tune maxIdleTime to balance resource utilization with connection reuse</li>
+</ul>
+<div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mt-4">
+<div className="flex">
+<div className="flex-shrink-0">
+<svg className="h-5 w-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+<path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+</svg>
+</div>
+<div className="ml-3">
+<p className="text-sm text-yellow-700"><strong>Important Note:</strong> R2DBC's support for minimum idle connections ensures consistent availability with minimal latency, providing a similar guarantee to what traditional connection pools like HikariCP offer.</p>
+</div>
+</div>
+</div>
+</div>
+<div className="mt-6">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Conclusion</h2>
+<p className="text-gray-700 dark:text-gray-400">R2DBC connection pool combines a reactive design philosophy with practical connection management features similar to traditional JDBC connection pools like HikariCP. Key features include:</p>
+<ul className="max-w-md space-y-1 text-gray-700 list-disc list-inside dark:text-gray-400 mt-4">
+<li className="whitespace-nowrap mobile-wrap">Support for minimum idle connections through the minIdle setting</li>
+<li className="whitespace-nowrap mobile-wrap">Connection eviction based on either idle time or total lifetime</li>
+<li className="whitespace-nowrap mobile-wrap">Resource-efficient approach that aligns with reactive programming principles</li>
+<li className="whitespace-nowrap mobile-wrap">Provides connection availability guarantees similar to traditional connection pools</li>
+</ul>
+<p className="text-gray-700 dark:text-gray-400 mt-4">This document confirms that R2DBC does support a minimum idle connection feature similar to HikariCP's minimumIdle. While still following reactive programming principles, R2DBC provides the ability to maintain a minimum pool of connections for consistent availability and performance.</p>
+</div>
+</div>

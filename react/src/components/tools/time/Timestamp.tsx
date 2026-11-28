@@ -43,10 +43,9 @@ const Timestamp: React.FC = () => {
   
   // Set current timestamp
   const handleSetToNow = useCallback(() => {
-    const now = Math.floor(Date.now() / 1000);
-    handleTimestampInputChange(now.toString());
-    // Trigger conversion
-    convertTimestampToDatetime();
+    const nowStr = Math.floor(Date.now() / 1000).toString();
+    handleTimestampInputChange(nowStr);
+    convertTimestampToDatetime(nowStr);
   }, [handleTimestampInputChange, convertTimestampToDatetime]);
   
   // Handle copy converted timestamp

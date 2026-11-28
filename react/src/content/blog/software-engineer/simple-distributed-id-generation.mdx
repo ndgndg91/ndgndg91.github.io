@@ -1,0 +1,174 @@
+---
+id: "simple-distributed-id-generation"
+title: "Effective Identifier Generation Strategies in Distributed Environments"
+description: "Generating unique identifiers in distributed systems presents significant challenges. While single-server environments can easily rely on auto-increment values or sequences, distributed environments where multiple servers must simultaneously generate IDs require careful consideration to ensure efficiency and avoid duplication."
+category: "software-engineer"
+date: "2025-03-31"
+updatedDate: "2025-03-31"
+image: "simple-distributed-id-generation.webp"
+keywords: "Distributed Systems, Scalability, Performance, System Design, Database, Consistency"
+tags:
+  - "Distributed Systems"
+  - "Scalability"
+  - "Performance"
+  - "System Design"
+  - "Database"
+  - "Consistency"
+---
+
+<nav className="mb-4" aria-label="Breadcrumb">
+<ol className="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+<li><a href="/" className="hover:text-gray-700 dark:hover:text-gray-300">Home</a></li>
+<li className="flex items-center"><svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /> </svg> <a href="/blog/software-engineer/list" className="ml-2 hover:text-gray-700 dark:hover:text-gray-300">Software Engineer</a></li>
+<li className="flex items-center"><svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /> </svg> <span className="ml-2 text-gray-400 dark:text-gray-500">Distributed ID Generation</span></li>
+</ol>
+</nav>
+
+<header className="mb-8">
+<p className="flex items-center gap-2 font-mono text-xs tracking-widest text-gray-600 uppercase dark:text-gray-400">Developer Playground</p>
+<h1 className="mt-2 text-3xl font-medium tracking-tight text-gray-900 dark:text-white">Effective Identifier Generation Strategies in Distributed Environments</h1>
+<div className="text-sm text-gray-500 dark:text-gray-400 mt-2">Updated: March 31, 2025</div>
+</header>
+
+<div className="mt-6 prose dark:prose-invert prose-code:bg-gray-100 prose-code:dark:bg-gray-800 prose-code:px-1 prose-code:rounded prose-code:text-gray-900 prose-code:dark:text-gray-100 prose-headings:text-gray-900 prose-headings:dark:text-white prose-p:text-gray-700 prose-p:dark:text-gray-400 prose-strong:text-gray-900 prose-strong:dark:text-white">
+<p className="text-gray-700 dark:text-gray-400">Generating unique identifiers in distributed systems presents significant challenges. While single-server environments can easily rely on auto-increment values or sequences, distributed environments where multiple servers must simultaneously generate IDs require careful consideration to ensure efficiency and avoid duplication.</p>
+<p className="text-gray-700 dark:text-gray-400">In this article, we'll explore an effective implementation of a unique identifier generator designed for distributed environments: the <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded text-gray-900 dark:text-gray-100">DistributedIdGenerator</code>.</p>
+<div className="mt-6">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Requirements for Distributed Identifiers</h2>
+<ul className="max-w-md space-y-1 text-gray-700 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap"><strong>Uniqueness:</strong> Each identifier must be unique across the entire system.</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>Scalability:</strong> The system should be capable of generating thousands or millions of identifiers per second.</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>Time-sortability:</strong> Being able to sort identifiers chronologically is often valuable.</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>Compactness:</strong> Identifiers should be appropriately sized, considering storage space and transmission bandwidth.</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>Unpredictability:</strong> In security-sensitive contexts, identifiers should not be easily predictable.</li>
+</ul>
+</div>
+<div className="mt-6">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Implementation Example: DistributedIdGenerator</h2>
+<p>Here's an example implementation of an identifier generator for distributed environments:</p>
+<div className="relative group">
+<button className="absolute right-2 top-2 p-2 text-gray-400 hover:text-gray-100 bg-gray-800 rounded-lg opacity-100 transition-opacity" data-copy-code="true"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /> </svg></button>
+<pre className="bg-gray-900 text-gray-100 p-4 rounded-lg mb-6 overflow-x-auto"><code className="language-kotlin"><span className="text-[#569CD6]">{"import"}</span>{" kr.co.example.global.extension.now\n"}<span className="text-[#569CD6]">{"import"}</span>{" java.time.ZoneOffset\n"}<span className="text-[#569CD6]">{"import"}</span>{" java.util.concurrent.atomic.AtomicLong\n\n"}<span className="text-[#569CD6]">{"class"}</span>{" "}<span className="text-[#4EC9B0]">{"DistributedIdGenerator"}</span>{"(\n    "}<span className="text-[#569CD6]">{"private val"}</span>{" "}<span className="text-[#9CDCFE]">{"serverId"}</span>{": "}<span className="text-[#4EC9B0]">{"Int"}</span>{"\n) {\n    "}<span className="text-[#569CD6]">{"companion object"}</span>{" {\n        "}<span className="text-[#569CD6]">{"const val"}</span>{" "}<span className="text-[#9CDCFE]">{"MAX_SERVER_ID"}</span>{" = "}<span className="text-[#CE9178]">{"1000"}</span>{"\n    }\n\n    "}<span className="text-[#569CD6]">{"private val"}</span>{" "}<span className="text-[#9CDCFE]">{"maxSequence"}</span>{" = "}<span className="text-[#CE9178]">{"999999"}</span>{"\n    "}<span className="text-[#569CD6]">{"private val"}</span>{" "}<span className="text-[#9CDCFE]">{"counter"}</span>{" = "}<span className="text-[#4EC9B0]">{"AtomicLong"}</span>{"()\n\n    "}<span className="text-[#569CD6]">{"init"}</span>{" {\n        "}<span className="text-[#4EC9B0]">{"require"}</span>{"("}<span className="text-[#9CDCFE]">{"serverId"}</span>{" < "}<span className="text-[#9CDCFE]">{"MAX_SERVER_ID"}</span>{") {\n            "}<span className="text-[#569CD6]">{"throw"}</span>{" "}<span className="text-[#4EC9B0]">{"IllegalStateException"}</span>{"("}<span className="text-[#CE9178]">{"\"exceed max server id $serverId\""}</span>{")\n        }\n    }\n\n    "}<span className="text-[#569CD6]">{"fun"}</span>{" "}<span className="text-[#4EC9B0]">{"generate"}</span>{"(): "}<span className="text-[#4EC9B0]">{"String"}</span>{" {\n        "}<span className="text-[#569CD6]">{"val"}</span>{" "}<span className="text-[#9CDCFE]">{"timestamp"}</span>{" = "}<span className="text-[#4EC9B0]">{"now"}</span>{"()."}<span className="text-[#4EC9B0]">{"toEpochSecond"}</span>{"("}<span className="text-[#4EC9B0]">{"ZoneOffset"}</span>{".UTC)\n        "}<span className="text-[#569CD6]">{"val"}</span>{" "}<span className="text-[#9CDCFE]">{"uniqueId"}</span>{" = "}<span className="text-[#9CDCFE]">{"counter"}</span>{"."}<span className="text-[#4EC9B0]">{"updateAndGet"}</span>{" { "}<span className="text-[#9CDCFE]">{"current"}</span>{" ->\n            "}<span className="text-[#569CD6]">{"if"}</span>{" ("}<span className="text-[#9CDCFE]">{"current"}</span>{" >= "}<span className="text-[#9CDCFE]">{"maxSequence"}</span>{") "}<span className="text-[#CE9178]">{"0"}</span>{" "}<span className="text-[#569CD6]">{"else"}</span>{" "}<span className="text-[#9CDCFE]">{"current"}</span>{" + "}<span className="text-[#CE9178]">{"1"}</span>{"\n        }\n        "}<span className="text-[#569CD6]">{"return"}</span>{" "}<span className="text-[#4EC9B0]">{"String"}</span>{"."}<span className="text-[#4EC9B0]">{"format"}</span>{"("}<span className="text-[#CE9178]">{"\"%s%03d%06d\""}</span>{", "}<span className="text-[#9CDCFE]">{"timestamp"}</span>{", "}<span className="text-[#9CDCFE]">{"serverId"}</span>{", "}<span className="text-[#9CDCFE]">{"uniqueId"}</span>{")\n    }\n}"}</code></pre>
+</div>
+</div>
+<div className="mt-6">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Implementation Analysis</h2>
+<p className="text-gray-700 dark:text-gray-400">This implementation works as follows:</p>
+<div className="bg-gray-100 dark:bg-gray-800 border-l-4 border-blue-500 p-4 my-4 rounded-r">
+<ol className="space-y-2 text-gray-700 dark:text-gray-400">
+<li><strong className="text-gray-900 dark:text-white">Timestamp Utilization:</strong> Uses the current time in seconds (UTC) as a timestamp.</li>
+<li><strong className="text-gray-900 dark:text-white">Server ID:</strong> Each server has a unique ID (0-999), which is included in the identifier.</li>
+<li><strong className="text-gray-900 dark:text-white">Sequence Number:</strong> Uses an AtomicLong-managed sequence number (0-999999) to distinguish identifiers generated within the same second.</li>
+<li><strong className="text-gray-900 dark:text-white">Reset Logic:</strong> When the sequence number reaches its maximum value, it resets to 0.</li>
+</ol>
+</div>
+<p className="text-gray-700 dark:text-gray-400">The final identifier format is: "Timestamp (seconds) + Server ID (3 digits) + Sequence Number (6 digits)".</p>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420">
+{/* Background */}
+<rect width="800" height="420" fill="#f8f9fa" rx="10" ry="10" />
+{/* Title */}
+<text x="400" y="40" fontFamily="Arial" fontSize="24" textAnchor="middle" fontWeight="bold">Distributed ID Generation Architecture</text>
+{/* Server 1 */}
+<rect x="80" y="100" width="180" height="220" fill="#e6f7ff" stroke="#1890ff" strokeWidth="2" rx="8" ry="8" />
+<text x="170" y="130" fontFamily="Arial" fontSize="18" textAnchor="middle" fontWeight="bold">Server 1</text>
+<text x="170" y="155" fontFamily="Arial" fontSize="14" textAnchor="middle">ServerId = 001</text>
+{/* Server 1 ID Generator */}
+<rect x="100" y="170" width="140" height="70" fill="#bae7ff" stroke="#1890ff" strokeWidth="1" rx="5" ry="5" />
+<text x="170" y="195" fontFamily="Arial" fontSize="14" textAnchor="middle">ID Generator</text>
+<text x="170" y="220" fontFamily="Arial" fontSize="12" textAnchor="middle">counter = 000001</text>
+{/* Server 1 Generated IDs */}
+<rect x="100" y="250" width="140" height="60" fill="#f0f5ff" stroke="#2f54eb" strokeWidth="1" rx="5" ry="5" />
+<text x="170" y="270" fontFamily="Arial" fontSize="12" textAnchor="middle">Generated IDs:</text>
+<text x="170" y="290" fontSize="11" textAnchor="middle" fontFamily="monospace">1679558400001000001</text>
+<text x="170" y="305" fontSize="11" textAnchor="middle" fontFamily="monospace">1679558400001000002</text>
+{/* Server 2 */}
+<rect x="310" y="100" width="180" height="220" fill="#e6f7ff" stroke="#1890ff" strokeWidth="2" rx="8" ry="8" />
+<text x="400" y="130" fontFamily="Arial" fontSize="18" textAnchor="middle" fontWeight="bold">Server 2</text>
+<text x="400" y="155" fontFamily="Arial" fontSize="14" textAnchor="middle">ServerId = 002</text>
+{/* Server 2 ID Generator */}
+<rect x="330" y="170" width="140" height="70" fill="#bae7ff" stroke="#1890ff" strokeWidth="1" rx="5" ry="5" />
+<text x="400" y="195" fontFamily="Arial" fontSize="14" textAnchor="middle">ID Generator</text>
+<text x="400" y="220" fontFamily="Arial" fontSize="12" textAnchor="middle">counter = 000003</text>
+{/* Server 2 Generated IDs */}
+<rect x="330" y="250" width="140" height="60" fill="#f0f5ff" stroke="#2f54eb" strokeWidth="1" rx="5" ry="5" />
+<text x="400" y="270" fontFamily="Arial" fontSize="12" textAnchor="middle">Generated IDs:</text>
+<text x="400" y="290" fontSize="11" textAnchor="middle" fontFamily="monospace">1679558400002000001</text>
+<text x="400" y="305" fontSize="11" textAnchor="middle" fontFamily="monospace">1679558400002000002</text>
+{/* Server 3 */}
+<rect x="540" y="100" width="180" height="220" fill="#e6f7ff" stroke="#1890ff" strokeWidth="2" rx="8" ry="8" />
+<text x="630" y="130" fontFamily="Arial" fontSize="18" textAnchor="middle" fontWeight="bold">Server 3</text>
+<text x="630" y="155" fontFamily="Arial" fontSize="14" textAnchor="middle">ServerId = 003</text>
+{/* Server 3 ID Generator */}
+<rect x="560" y="170" width="140" height="70" fill="#bae7ff" stroke="#1890ff" strokeWidth="1" rx="5" ry="5" />
+<text x="630" y="195" fontFamily="Arial" fontSize="14" textAnchor="middle">ID Generator</text>
+<text x="630" y="220" fontFamily="Arial" fontSize="12" textAnchor="middle">counter = 000002</text>
+{/* Server 3 Generated IDs */}
+<rect x="560" y="250" width="140" height="60" fill="#f0f5ff" stroke="#2f54eb" strokeWidth="1" rx="5" ry="5" />
+<text x="630" y="270" fontFamily="Arial" fontSize="12" textAnchor="middle">Generated IDs:</text>
+<text x="630" y="290" fontSize="11" textAnchor="middle" fontFamily="monospace">1679558400003000001</text>
+<text x="630" y="305" fontSize="11" textAnchor="middle" fontFamily="monospace">1679558400003000002</text>
+{/* ID Structure Explanation */}
+<rect x="110" y="340" width="580" height="60" fill="#f9f0ff" stroke="#722ed1" strokeWidth="2" rx="5" ry="5" />
+<text x="400" y="365" fontFamily="Arial" fontSize="14" textAnchor="middle"><tspan x="400" dy="0" fontWeight="bold">ID Structure:</tspan> <tspan x="400" dy="20">Timestamp (10 digits) + ServerId (3 digits) + Sequence (6 digits)</tspan></text>
+{/* Lines connecting components */}
+<path d="M170,240 L170,250" stroke="#1890ff" strokeWidth="2" fill="none" />
+<path d="M400,240 L400,250" stroke="#1890ff" strokeWidth="2" fill="none" />
+<path d="M630,240 L630,250" stroke="#1890ff" strokeWidth="2" fill="none" />
+</svg>
+<p className="mt-4 text-gray-700 dark:text-gray-400">The diagram above illustrates how multiple servers can generate unique IDs simultaneously without coordination. Each server:</p>
+<ul className="max-w-md space-y-1 text-gray-700 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap">Uses the same timestamp component (when generating IDs in the same second)</li>
+<li className="whitespace-nowrap mobile-wrap">Incorporates its unique server ID in the middle section</li>
+<li className="whitespace-nowrap mobile-wrap">Maintains its own sequence counter that increments independently</li>
+</ul>
+<p className="text-gray-700 dark:text-gray-400">This ensures that even if multiple servers generate IDs at the exact same millisecond, the resulting IDs will still be globally unique.</p>
+</div>
+<div className="mt-6">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Key Benefits</h2>
+<ul className="max-w-md space-y-1 text-gray-700 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap"><strong>Distributed by Design:</strong> By incorporating a server ID, the generator ensures uniqueness across multiple servers.</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>High Throughput:</strong> Can generate up to 1 million unique IDs per second per server.</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>Time-ordered:</strong> IDs are naturally sorted by time due to the timestamp prefix.</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>Bounded Length:</strong> Maximum length is predictable (usually around 19-20 characters for current timestamps).</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>No Coordination Needed:</strong> Servers don't need to communicate to generate unique IDs.</li>
+</ul>
+</div>
+<div className="mt-6">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Verification with Tests</h2>
+<p>The following test code verifies that the identifier generator meets the requirements:</p>
+<div className="relative group">
+<button className="absolute right-2 top-2 p-2 text-gray-400 hover:text-gray-100 bg-gray-800 rounded-lg opacity-100 transition-opacity" data-copy-code="true"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /> </svg></button>
+<pre className="bg-gray-900 text-gray-100 p-4 rounded-lg mb-6 overflow-x-auto"><code className="language-kotlin"><span className="text-[#569CD6]">{"import"}</span>{" org.assertj.core.api.Assertions.assertThat\n"}<span className="text-[#569CD6]">{"import"}</span>{" org.junit.jupiter.api.Assertions.assertEquals\n"}<span className="text-[#569CD6]">{"import"}</span>{" org.junit.jupiter.api.Assertions.assertTrue\n"}<span className="text-[#569CD6]">{"import"}</span>{" org.junit.jupiter.api.DisplayName\n"}<span className="text-[#569CD6]">{"import"}</span>{" org.junit.jupiter.api.RepeatedTest\n"}<span className="text-[#569CD6]">{"import"}</span>{" org.junit.jupiter.api.Test\n"}<span className="text-[#569CD6]">{"import"}</span>{" java.util.concurrent.ConcurrentHashMap\n"}<span className="text-[#569CD6]">{"import"}</span>{" java.util.concurrent.Executors\n"}<span className="text-[#569CD6]">{"import"}</span>{" java.util.concurrent.TimeUnit\n\n"}<span className="text-[#569CD6]">{"class"}</span>{" "}<span className="text-[#4EC9B0]">{"DistributedIdGeneratorTest"}</span>{" {\n   "}<span className="text-[#569CD6]">{"private val"}</span>{" "}<span className="text-[#4EC9B0]">{"DistributedIdGenerator"}</span>{" = "}<span className="text-[#4EC9B0]">{"DistributedIdGenerator"}</span>{"("}<span className="text-[#CE9178]">{"1"}</span>{")\n\n   "}<span className="text-[#6A9955]">{"@Test"}</span>{"\n   "}<span className="text-[#6A9955]">{"@DisplayName"}</span>{"("}<span className="text-[#CE9178]">{"\"serverId_validation\""}</span>{")\n   "}<span className="text-[#569CD6]">{"fun"}</span>{" "}<span className="text-[#4EC9B0]">{"test_constructor"}</span>{"() {\n       "}<span className="text-[#6A9955]">{"// given"}</span>{"\n       "}<span className="text-[#569CD6]">{"val"}</span>{" "}<span className="text-[#9CDCFE]">{"invalidServerId"}</span>{" = "}<span className="text-[#CE9178]">{"1000"}</span>{"\n       "}<span className="text-[#569CD6]">{"val"}</span>{" "}<span className="text-[#9CDCFE]">{"maxServerId"}</span>{" = "}<span className="text-[#CE9178]">{"999"}</span>{"\n       "}<span className="text-[#6A9955]">{"// when"}</span>{"\n       "}<span className="text-[#569CD6]">{"val"}</span>{" "}<span className="text-[#9CDCFE]">{"failedResult"}</span>{" = "}<span className="text-[#4EC9B0]">{"runCatching"}</span>{" { "}<span className="text-[#4EC9B0]">{"DistributedIdGenerator"}</span>{"("}<span className="text-[#9CDCFE]">{"invalidServerId"}</span>{") }\n           ."}<span className="text-[#4EC9B0]">{"onFailure"}</span>{" { "}<span className="text-[#9CDCFE]">{"it"}</span>{"."}<span className="text-[#4EC9B0]">{"printStackTrace"}</span>{"() }\n       "}<span className="text-[#569CD6]">{"val"}</span>{" "}<span className="text-[#9CDCFE]">{"successResult"}</span>{" = "}<span className="text-[#4EC9B0]">{"runCatching"}</span>{" { "}<span className="text-[#4EC9B0]">{"DistributedIdGenerator"}</span>{"("}<span className="text-[#9CDCFE]">{"maxServerId"}</span>{") }\n           ."}<span className="text-[#4EC9B0]">{"onFailure"}</span>{" { "}<span className="text-[#9CDCFE]">{"it"}</span>{"."}<span className="text-[#4EC9B0]">{"printStackTrace"}</span>{"() }\n       "}<span className="text-[#6A9955]">{"// then"}</span>{"\n       "}<span className="text-[#9CDCFE]">{"assertThat"}</span>{"("}<span className="text-[#9CDCFE]">{"failedResult"}</span>{".isFailure)."}<span className="text-[#4EC9B0]">{"isTrue"}</span>{"\n       "}<span className="text-[#9CDCFE]">{"assertThat"}</span>{"("}<span className="text-[#9CDCFE]">{"failedResult"}</span>{"."}<span className="text-[#4EC9B0]">{"exceptionOrNull"}</span>{"())."}<span className="text-[#4EC9B0]">{"isInstanceOf"}</span>{"("}<span className="text-[#4EC9B0]">{"IllegalStateException"}</span>{"::"}<span className="text-[#4EC9B0]">{"class"}</span>{".java)\n       "}<span className="text-[#9CDCFE]">{"assertThat"}</span>{"("}<span className="text-[#9CDCFE]">{"successResult"}</span>{".isSuccess)."}<span className="text-[#4EC9B0]">{"isTrue"}</span>{"\n   }\n\n   "}<span className="text-[#6A9955]">{"@RepeatedTest"}</span>{"("}<span className="text-[#CE9178]">{"10"}</span>{")\n   "}<span className="text-[#6A9955]">{"@DisplayName"}</span>{"("}<span className="text-[#CE9178]">{"\"should_generate_1M_ids_per_second_with_max_length_20\""}</span>{")\n   "}<span className="text-[#569CD6]">{"fun"}</span>{" "}<span className="text-[#4EC9B0]">{"test_generate_should_not_over_20_length_should_not_duplicated_value"}</span>{"() {\n       "}<span className="text-[#569CD6]">{"val"}</span>{" "}<span className="text-[#9CDCFE]">{"totalKeys"}</span>{" = "}<span className="text-[#CE9178]">{"1_000_000"}</span>{" "}<span className="text-[#6A9955]">{"// Total number of keys to generate"}</span>{"\n       "}<span className="text-[#569CD6]">{"val"}</span>{" "}<span className="text-[#9CDCFE]">{"threadCount"}</span>{" = "}<span className="text-[#CE9178]">{"10"}</span>{" "}<span className="text-[#6A9955]">{"// Number of threads to use"}</span>{"\n       "}<span className="text-[#569CD6]">{"val"}</span>{" "}<span className="text-[#9CDCFE]">{"keysPerThread"}</span>{" = "}<span className="text-[#9CDCFE]">{"totalKeys"}</span>{" / "}<span className="text-[#9CDCFE]">{"threadCount"}</span>{" "}<span className="text-[#6A9955]">{"// Keys to generate per thread"}</span>{"\n       "}<span className="text-[#569CD6]">{"val"}</span>{" "}<span className="text-[#9CDCFE]">{"generatedKeys"}</span>{" = "}<span className="text-[#4EC9B0]">{"ConcurrentHashMap"}</span>{"."}<span className="text-[#4EC9B0]">{"newKeySet"}</span>{"<"}<span className="text-[#4EC9B0]">{"String"}</span>{">() "}<span className="text-[#6A9955]">{"// ConcurrentHashSet to check for duplicates"}</span>{"\n       "}<span className="text-[#569CD6]">{"val"}</span>{" "}<span className="text-[#9CDCFE]">{"executor"}</span>{" = "}<span className="text-[#4EC9B0]">{"Executors"}</span>{"."}<span className="text-[#4EC9B0]">{"newFixedThreadPool"}</span>{"("}<span className="text-[#9CDCFE]">{"threadCount"}</span>{") "}<span className="text-[#6A9955]">{"// Thread pool creation"}</span>{"\n\n       ("}<span className="text-[#CE9178]">{"1"}</span>{".."}<span className="text-[#9CDCFE]">{"threadCount"}</span>{")."}<span className="text-[#4EC9B0]">{"forEach"}</span>{" { "}<span className="text-[#9CDCFE]">{"i"}</span>{" ->\n           "}<span className="text-[#9CDCFE]">{"executor"}</span>{"."}<span className="text-[#4EC9B0]">{"submit"}</span>{" {\n               ("}<span className="text-[#CE9178]">{"1"}</span>{".."}<span className="text-[#9CDCFE]">{"keysPerThread"}</span>{")."}<span className="text-[#4EC9B0]">{"forEach"}</span>{" { "}<span className="text-[#9CDCFE]">{"j"}</span>{" ->\n                   "}<span className="text-[#569CD6]">{"val"}</span>{" "}<span className="text-[#9CDCFE]">{"key"}</span>{" = "}<span className="text-[#4EC9B0]">{"DistributedIdGenerator"}</span>{"."}<span className="text-[#4EC9B0]">{"generate"}</span>{"()\n                   "}<span className="text-[#9CDCFE]">{"assertTrue"}</span>{"("}<span className="text-[#9CDCFE]">{"key"}</span>{".length <= "}<span className="text-[#CE9178]">{"20"}</span>{", "}<span className="text-[#CE9178]">{"\"Key length exceeded 20 characters: $key\""}</span>{")\n                   "}<span className="text-[#9CDCFE]">{"generatedKeys"}</span>{"."}<span className="text-[#4EC9B0]">{"add"}</span>{"("}<span className="text-[#9CDCFE]">{"key"}</span>{") "}<span className="text-[#6A9955]">{"// Add the generated key to the Set"}</span>{"\n               }\n           }\n       }\n\n       "}<span className="text-[#6A9955]">{"// Wait for all threads to complete their work"}</span>{"\n       "}<span className="text-[#9CDCFE]">{"executor"}</span>{"."}<span className="text-[#4EC9B0]">{"shutdown"}</span>{"()\n       "}<span className="text-[#9CDCFE]">{"executor"}</span>{"."}<span className="text-[#4EC9B0]">{"awaitTermination"}</span>{"("}<span className="text-[#CE9178]">{"1"}</span>{", "}<span className="text-[#4EC9B0]">{"TimeUnit"}</span>{".HOURS)\n\n       "}<span className="text-[#6A9955]">{"// Verify that the total number of keys generated matches the expected count"}</span>{"\n       "}<span className="text-[#9CDCFE]">{"assertEquals"}</span>{"("}<span className="text-[#9CDCFE]">{"totalKeys"}</span>{", "}<span className="text-[#9CDCFE]">{"generatedKeys"}</span>{".size, "}<span className="text-[#CE9178]">{"\"Duplicate keys detected!\""}</span>{")\n   }\n}"}</code></pre>
+</div>
+</div>
+<div className="mt-6">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Potential Improvements</h2>
+<ul className="max-w-md space-y-1 text-gray-700 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap"><strong>Millisecond Precision:</strong> Using milliseconds instead of seconds would allow for more identifiers per time unit.</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>Snowflake Variation:</strong> Twitter's Snowflake ID format could be adopted for improved bit utilization.</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>UUID Alternative:</strong> For cases where guaranteed uniqueness is more important than sequentiality.</li>
+<li className="whitespace-nowrap mobile-wrap"><strong>Persistence:</strong> For recovering sequence numbers after restarts to prevent possible collisions.</li>
+</ul>
+</div>
+<div className="mt-6">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Spring Boot Integration Example</h2>
+<p>Here's an example of how to integrate the DistributedIdGenerator into a Spring Boot application:</p>
+<div className="relative group">
+<button className="absolute right-2 top-2 p-2 text-gray-400 hover:text-gray-100 bg-gray-800 rounded-lg opacity-100 transition-opacity" data-copy-code="true"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /> </svg></button>
+<pre className="bg-gray-900 text-gray-100 p-4 rounded-lg mb-6 overflow-x-auto"><code className="language-kotlin"><span className="text-[#569CD6]">{"import"}</span>{" kr.co.example.global.ActiveProfileManager\n"}<span className="text-[#569CD6]">{"import"}</span>{" org.slf4j.LoggerFactory\n"}<span className="text-[#569CD6]">{"import"}</span>{" org.springframework.boot.SpringApplication\n"}<span className="text-[#569CD6]">{"import"}</span>{" org.springframework.context.ApplicationContext\n"}<span className="text-[#569CD6]">{"import"}</span>{" org.springframework.context.annotation.Bean\n"}<span className="text-[#569CD6]">{"import"}</span>{" org.springframework.context.annotation.Configuration\n\n"}<span className="text-[#6A9955]">{"@Configuration"}</span>{"\n"}<span className="text-[#569CD6]">{"class"}</span>{" "}<span className="text-[#4EC9B0]">{"DistributedIdGeneratorConfig"}</span>{"(\n    "}<span className="text-[#569CD6]">{"private val"}</span>{" "}<span className="text-[#9CDCFE]">{"applicationContext"}</span>{": "}<span className="text-[#4EC9B0]">{"ApplicationContext"}</span>{",\n    "}<span className="text-[#569CD6]">{"private val"}</span>{" "}<span className="text-[#9CDCFE]">{"detector"}</span>{": "}<span className="text-[#4EC9B0]">{"ActiveProfileManager"}</span>{"\n) {\n   "}<span className="text-[#569CD6]">{"private val"}</span>{" "}<span className="text-[#9CDCFE]">{"logger"}</span>{" = "}<span className="text-[#4EC9B0]">{"LoggerFactory"}</span>{"."}<span className="text-[#4EC9B0]">{"getLogger"}</span>{"(javaClass)\n\n   "}<span className="text-[#6A9955]">{"@Bean"}</span>{"\n   "}<span className="text-[#569CD6]">{"fun"}</span>{" "}<span className="text-[#4EC9B0]">{"distributedIdGenerator"}</span>{"(): "}<span className="text-[#4EC9B0]">{"DistributedIdGenerator"}</span>{" {\n       "}<span className="text-[#569CD6]">{"val"}</span>{" "}<span className="text-[#9CDCFE]">{"serverId"}</span>{": "}<span className="text-[#4EC9B0]">{"Int"}</span>{" = "}<span className="text-[#569CD6]">{"if"}</span>{" ("}<span className="text-[#9CDCFE]">{"detector"}</span>{"."}<span className="text-[#4EC9B0]">{"isLocal"}</span>{"()) {\n           "}<span className="text-[#CE9178]">{"1"}</span>{"\n       } "}<span className="text-[#569CD6]">{"else"}</span>{" {\n           "}<span className="text-[#569CD6]">{"val"}</span>{" "}<span className="text-[#9CDCFE]">{"podName"}</span>{" = "}<span className="text-[#4EC9B0]">{"System"}</span>{"."}<span className="text-[#4EC9B0]">{"getenv"}</span>{"("}<span className="text-[#CE9178]">{"\"HOSTNAME\""}</span>{")\n           "}<span className="text-[#569CD6]">{"if"}</span>{" ("}<span className="text-[#9CDCFE]">{"podName"}</span>{".isNullOrEmpty()) {\n               "}<span className="text-[#9CDCFE]">{"logger"}</span>{"."}<span className="text-[#4EC9B0]">{"info"}</span>{"("}<span className="text-[#CE9178]">{"\"HOSTNAME is not set. Shutting down the application.\""}</span>{")\n               "}<span className="text-[#4EC9B0]">{"SpringApplication"}</span>{"."}<span className="text-[#4EC9B0]">{"exit"}</span>{"("}<span className="text-[#9CDCFE]">{"applicationContext"}</span>{") "}<span className="text-[#6A9955]">{"// Gracefully shutdown Spring application"}</span>{"\n           }\n           "}<span className="text-[#569CD6]">{"val"}</span>{" "}<span className="text-[#9CDCFE]">{"uniquePart"}</span>{" = "}<span className="text-[#9CDCFE]">{"podName"}</span>{"."}<span className="text-[#4EC9B0]">{"substringAfterLast"}</span>{"("}<span className="text-[#CE9178]">{"\"-\""}</span>{")\n           "}<span className="text-[#9CDCFE]">{"uniquePart"}</span>{"."}<span className="text-[#4EC9B0]">{"hashCode"}</span>{"()."}<span className="text-[#4EC9B0]">{"absoluteValue"}</span>{"."}<span className="text-[#4EC9B0]">{"rem"}</span>{"("}<span className="text-[#4EC9B0]">{"DistributedIdGenerator"}</span>{".MAX_SERVER_ID)\n       }\n       "}<span className="text-[#9CDCFE]">{"logger"}</span>{"."}<span className="text-[#4EC9B0]">{"info"}</span>{"("}<span className="text-[#CE9178]">{"\"server id is : {}\""}</span>{", "}<span className="text-[#9CDCFE]">{"serverId"}</span>{")\n       "}<span className="text-[#569CD6]">{"return"}</span>{" "}<span className="text-[#4EC9B0]">{"DistributedIdGenerator"}</span>{"("}<span className="text-[#9CDCFE]">{"serverId"}</span>{")\n   }\n}"}</code></pre>
+</div>
+<p>This configuration class demonstrates intelligent server ID assignment:</p>
+<ul className="max-w-md space-y-1 text-gray-700 list-disc list-inside dark:text-gray-400">
+<li className="whitespace-nowrap mobile-wrap">In local development environments, it uses a hardcoded server ID (1).</li>
+<li className="whitespace-nowrap mobile-wrap">In Kubernetes environments, it extracts the pod name from the HOSTNAME environment variable.</li>
+<li className="whitespace-nowrap mobile-wrap">It generates a consistent server ID by hashing the unique part of the pod name and taking the modulo of MAX_SERVER_ID.</li>
+<li className="whitespace-nowrap mobile-wrap">This ensures each pod gets a unique ID within the valid range, maintaining distributed ID generation across deployments.</li>
+</ul>
+</div>
+<div className="mt-6">
+<h2 className="inline-block mb-2 text-3xl tracking-tight text-gray-900 dark:text-white">Conclusion</h2>
+<p className="text-gray-700 dark:text-gray-400">Generating unique identifiers in distributed environments requires careful consideration of uniqueness, performance, and scalability. The approach presented here offers a simple yet effective solution that balances these requirements without needing external coordination between servers.</p>
+<p className="text-gray-700 dark:text-gray-400">By combining a timestamp, server ID, and sequence number, this implementation can generate millions of unique identifiers per second across a distributed system, with each identifier being no longer than 20 characters.</p>
+<p className="text-gray-700 dark:text-gray-400">When implementing your own distributed ID generation system, consider your specific requirements around sortability, predictability, and collision resistance to choose the most appropriate approach.</p>
+</div>
+</div>

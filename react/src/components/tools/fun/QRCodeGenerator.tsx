@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import QRCode from 'qrcode';
 import { Download, QrCode, Copy, Smartphone } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -14,7 +14,7 @@ const QRCodeGenerator: React.FC = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const generateQRCode = async () => {
+  const generateQRCode = useCallback(async () => {
     if (!text.trim()) {
       toast.error('Please enter text');
       return;
@@ -49,7 +49,7 @@ const QRCodeGenerator: React.FC = () => {
     } finally {
       setIsGenerating(false);
     }
-  };
+  }, [text]);
 
   const downloadQRCode = () => {
     if (qrCodeUrl) {
@@ -65,28 +65,21 @@ const QRCodeGenerator: React.FC = () => {
     try {
       await navigator.clipboard.writeText(text);
       toast.success('Text copied to clipboard');
-    } catch (error) {
+    } catch {
       toast.error('Failed to copy to clipboard');
     }
   };
 
-  // Auto-generate QR code when text changes
+  // Auto-generate QR code when text changes or on mount
   useEffect(() => {
     if (isMounted && text.trim()) {
       const timeoutId = setTimeout(() => {
-        generateQRCode();
-      }, 300); // 300ms 디바운스
+        void generateQRCode();
+      }, 300);
 
       return () => clearTimeout(timeoutId);
     }
-  }, [text, isMounted]);
-
-  // Generate initial QR code on component mount
-  useEffect(() => {
-    if (isMounted) {
-      generateQRCode();
-    }
-  }, [isMounted]);
+  }, [text, isMounted, generateQRCode]);
 
   return (
       <>
